@@ -12,7 +12,8 @@ import { createAppServer } from './app';
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 let url: string;
-const { httpServer, io } = createAppServer();
+const GRACE_MS = 150;
+const { httpServer, io } = createAppServer({ disconnectGraceMs: GRACE_MS });
 const clients: ClientSocket[] = [];
 
 beforeAll(async () => {
@@ -211,7 +212,7 @@ describe('leaving', () => {
     expect(room.players).toEqual([expect.objectContaining({ name: 'Ivan', isHost: true })]);
   });
 
-  it('treats a disconnect as leaving', async () => {
+  it('treats a disconnect as leaving once the grace period is over', async () => {
     const { host, guest } = await twoPlayerRoom();
     const alone = nextState(host, (r) => r.players.length === 1);
     guest.disconnect();
@@ -247,6 +248,90 @@ describe('leaving', () => {
     const error = nextError(other);
     other.emit('room:join', { code, name: 'Ivan' });
     expect((await error).code).toBe('ROOM_NOT_FOUND');
+  });
+});
+
+describe('reconnect', () => {
+  const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  it('lets a player rejoin after a reload and keeps their votes', async () => {
+    const host = client();
+    const guest = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    const { code } = await created;
+    const joined = nextState(guest);
+    guest.emit('room:join', { code, name: 'Ivan' });
+    const { selfId: ivanId } = await joined;
+
+    const swiping = nextState(guest, (r) => r.status === 'swiping');
+    host.emit('room:start');
+    const cardId = (await swiping).cards[0]!.id;
+    const voted = nextState(guest, (r) => r.myVotes[cardId] !== undefined);
+    guest.emit('card:vote', { cardId, like: true });
+    await voted;
+
+    guest.disconnect();
+    const reloaded = client();
+    const back = nextState(reloaded);
+    reloaded.emit('room:rejoin', { code, playerId: ivanId });
+    const room = await back;
+    expect(room.selfId).toBe(ivanId);
+    expect(room.status).toBe('swiping');
+    expect(room.myVotes).toEqual({ [cardId]: true });
+
+    // Still there after the old connection's grace period has passed.
+    await sleep(GRACE_MS * 2);
+    const stillTwo = nextState(host);
+    reloaded.emit('card:vote', { cardId: room.cards[1]!.id, like: false });
+    expect((await stillTwo).players.map((p) => p.name)).toEqual(['Ana', 'Ivan']);
+  });
+
+  it('ignores a repeated rejoin on the same connection', async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    const { code, selfId } = await created;
+
+    const first = nextState(host);
+    host.emit('room:rejoin', { code, playerId: selfId });
+    await first;
+    const second = nextState(host);
+    host.emit('room:rejoin', { code, playerId: selfId });
+    expect((await second).players.map((p) => p.name)).toEqual(['Ana']);
+  });
+
+  it('reports SESSION_EXPIRED for an unknown room or player', async () => {
+    const socket = client();
+    const noRoom = nextError(socket);
+    socket.emit('room:rejoin', { code: 'QQQQ', playerId: crypto.randomUUID() });
+    expect((await noRoom).code).toBe('SESSION_EXPIRED');
+
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    const { code } = await created;
+    const noPlayer = nextError(socket);
+    socket.emit('room:rejoin', { code, playerId: crypto.randomUUID() });
+    expect((await noPlayer).code).toBe('SESSION_EXPIRED');
+  });
+
+  it('removes a player who does not come back in time', async () => {
+    const host = client();
+    const guest = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    const { code } = await created;
+    const joined = nextState(guest);
+    guest.emit('room:join', { code, name: 'Ivan' });
+    const { selfId } = await joined;
+
+    guest.disconnect();
+    await sleep(GRACE_MS * 2);
+    const late = client();
+    const error = nextError(late);
+    late.emit('room:rejoin', { code, playerId: selfId });
+    expect((await error).code).toBe('SESSION_EXPIRED');
   });
 });
 

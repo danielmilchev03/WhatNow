@@ -12,6 +12,8 @@ import { RoomStore } from './store';
 export interface AppDeps {
   registry?: ProviderRegistry;
   store?: RoomStore;
+  /** How long a disconnected player keeps their seat. */
+  disconnectGraceMs?: number;
 }
 
 /**
@@ -59,6 +61,6 @@ export function createAppServer(deps: AppDeps = {}): { httpServer: HttpServer; i
 
   const httpServer = createServer(app);
   const io: TypedServer = new Server(httpServer);
-  attachSocketHandlers(io, { registry, store });
+  attachSocketHandlers(io, { registry, store, disconnectGraceMs: deps.disconnectGraceMs });
   return { httpServer, io };
 }

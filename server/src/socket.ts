@@ -15,7 +15,13 @@ import {
   startRoom,
   toPublicRoom,
 } from './rooms';
-import { createRoomSchema, joinRoomSchema, roomOptionsSchema, voteSchema } from './schemas';
+import {
+  createRoomSchema,
+  joinRoomSchema,
+  rejoinSchema,
+  roomOptionsSchema,
+  voteSchema,
+} from './schemas';
 import type { RoomStore } from './store';
 
 interface SocketData {
@@ -42,10 +48,20 @@ type TypedSocket = Socket<
 export interface SocketDeps {
   registry: ProviderRegistry;
   store: RoomStore;
+  /** How long a disconnected player keeps their seat before being removed. Default 60 s. */
+  disconnectGraceMs?: number;
 }
 
+const DEFAULT_DISCONNECT_GRACE_MS = 60_000;
+
 /** Thin glue between Socket.IO and the pure room logic in rooms.ts. */
-export function attachSocketHandlers(io: TypedServer, { registry, store }: SocketDeps): void {
+export function attachSocketHandlers(
+  io: TypedServer,
+  { registry, store, disconnectGraceMs = DEFAULT_DISCONNECT_GRACE_MS }: SocketDeps,
+): void {
+  /** Pending removals of disconnected players, by player id. */
+  const removalTimers = new Map<string, NodeJS.Timeout>();
+
   const sendError = (socket: TypedSocket, code: ErrorCode, message: string = code) => {
     socket.emit('error', { code, message });
   };
@@ -60,14 +76,16 @@ export function attachSocketHandlers(io: TypedServer, { registry, store }: Socke
     }
   };
 
-  /** Takes the socket's player out of its room, if any, and tells everyone else. */
-  const removePlayer = (socket: TypedSocket) => {
-    const { roomCode, playerId } = socket.data;
-    socket.data = {};
-    if (!roomCode) return;
-    void socket.leave(roomCode);
+  /** True if some socket is currently attached to this player in this room. */
+  const isConnected = (code: string, playerId: string) =>
+    [...(io.sockets.adapter.rooms.get(code) ?? [])].some(
+      (id) => io.sockets.sockets.get(id)?.data.playerId === playerId,
+    );
+
+  /** Removes a player from a room and tells everyone else. */
+  const removeFromRoom = (roomCode: string, playerId: string) => {
     const room = store.get(roomCode);
-    if (!room || !playerId) return;
+    if (!room) return;
     const result = leaveRoom(room, playerId);
     if (!result.ok) return;
     if (!result.value.room) {
@@ -79,8 +97,35 @@ export function attachSocketHandlers(io: TypedServer, { registry, store }: Socke
     for (const cardId of result.value.newMatches) io.to(roomCode).emit('match', { cardId });
   };
 
+  /** Takes the socket's player out of its room right away (they chose to leave). */
+  const removePlayer = (socket: TypedSocket) => {
+    const { roomCode, playerId } = socket.data;
+    socket.data = {};
+    if (!roomCode || !playerId) return;
+    void socket.leave(roomCode);
+    removeFromRoom(roomCode, playerId);
+  };
+
+  /**
+   * A dropped connection keeps the seat for a while, so a reload or a flaky phone connection
+   * can rejoin. When the timer fires the player is removed, unless they're connected again.
+   */
+  const scheduleRemoval = (roomCode: string, playerId: string) => {
+    clearTimeout(removalTimers.get(playerId));
+    const timer = setTimeout(() => {
+      removalTimers.delete(playerId);
+      if (!isConnected(roomCode, playerId)) removeFromRoom(roomCode, playerId);
+    }, disconnectGraceMs);
+    timer.unref();
+    removalTimers.set(playerId, timer);
+  };
+
   const enterRoom = (socket: TypedSocket, code: string, playerId: string) => {
+    const { roomCode, playerId: currentId } = socket.data;
+    if (roomCode === code && currentId === playerId) return;
     removePlayer(socket);
+    clearTimeout(removalTimers.get(playerId));
+    removalTimers.delete(playerId);
     socket.data = { playerId, roomCode: code };
     void socket.join(code);
   };
@@ -144,6 +189,15 @@ export function attachSocketHandlers(io: TypedServer, { registry, store }: Socke
       broadcastRoom(code);
     });
 
+    on('room:rejoin', rejoinSchema, ({ code: rawCode, playerId }) => {
+      const code = normalizeRoomCode(rawCode);
+      const room = store.get(code);
+      if (!room?.players.some((p) => p.id === playerId))
+        return sendError(socket, 'SESSION_EXPIRED');
+      enterRoom(socket, code, playerId);
+      broadcastRoom(code);
+    });
+
     on('room:options', roomOptionsSchema, ({ tags }) => {
       const ctx = currentRoom();
       if (!ctx) return;
@@ -171,7 +225,10 @@ export function attachSocketHandlers(io: TypedServer, { registry, store }: Socke
 
     on('room:leave', null, () => removePlayer(socket));
 
-    socket.on('disconnect', () => removePlayer(socket));
+    socket.on('disconnect', () => {
+      const { roomCode, playerId } = socket.data;
+      if (roomCode && playerId) scheduleRemoval(roomCode, playerId);
+    });
 
     on('card:vote', voteSchema, ({ cardId, like }) => {
       const ctx = currentRoom();

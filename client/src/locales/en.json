@@ -72,7 +72,8 @@
     "ALREADY_VOTED": "You already voted on that card.",
     "DECK_UNAVAILABLE": "That deck isn't available right now.",
     "NO_CARDS": "No cards matched those filters.",
-    "INTERNAL": "Something went wrong on our side. Please try again."
+    "INTERNAL": "Something went wrong on our side. Please try again.",
+    "SESSION_EXPIRED": "Your previous room isn't available any more."
   },
   "card": {
     "durationMinutes": "⏱ {{count}} min",

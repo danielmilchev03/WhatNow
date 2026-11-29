@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { DeckId, ErrorCode, PublicRoom } from '@whatnow/shared';
 import { clearMatchIf } from './match';
+import { clearSession, loadSession, saveSession } from './session';
 import { socket } from './socket';
 
 interface RoomContextValue {
@@ -35,17 +36,31 @@ export function RoomProvider({ children }: { children: ReactNode }) {
     const onState = (next: PublicRoom) => {
       setRoom(next);
       setError(null);
+      saveSession({ code: next.code, playerId: next.selfId });
     };
     const onMatch = ({ cardId }: { cardId: string }) => setLastMatch(cardId);
     const onError = ({ code }: { code: ErrorCode }) => {
+      if (code === 'SESSION_EXPIRED') {
+        clearSession();
+        setRoom(null);
+      }
       setError(code);
       setErrorSeq((n) => n + 1);
     };
 
+    // On every (re)connection, rejoin the room this tab was in, if any.
+    const onConnect = () => {
+      const session = loadSession();
+      if (session) socket.emit('room:rejoin', session);
+    };
+
+    socket.on('connect', onConnect);
+    if (socket.connected) onConnect();
     socket.on('room:state', onState);
     socket.on('match', onMatch);
     socket.on('error', onError);
     return () => {
+      socket.off('connect', onConnect);
       socket.off('room:state', onState);
       socket.off('match', onMatch);
       socket.off('error', onError);
@@ -67,6 +82,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       dismissMatch: (cardId) => setLastMatch((current) => clearMatchIf(current, cardId)),
       leaveRoom: () => {
         socket.emit('room:leave');
+        clearSession();
         setRoom(null);
         setLastMatch(null);
       },
