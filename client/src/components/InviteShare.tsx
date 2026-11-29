@@ -52,23 +52,25 @@ export function InviteShare({ code }: { code: string }) {
   return (
     <section className="flex flex-col items-center gap-3 rounded-xl border p-4">
       <h2 className="font-semibold">{t('lobby.inviteTitle')}</h2>
-      {qrSrc && <img src={qrSrc} alt={t('lobby.qrAlt')} className="h-40 w-40" />}
-      <p className="text-xs break-all text-gray-500">{url}</p>
+      {qrSrc && (
+        <img src={qrSrc} alt={t('lobby.qrAlt')} className="h-40 w-40 rounded bg-white p-1" />
+      )}
+      <p className="text-xs break-all text-gray-500 dark:text-gray-400">{url}</p>
       <button
         type="button"
         onClick={copy}
-        className="rounded-lg border-2 border-rose-600 px-4 py-2 font-semibold text-rose-600"
+        className="rounded-lg border-2 border-rose-600 px-4 py-2 font-semibold text-rose-600 dark:text-rose-400"
       >
         {copied ? t('lobby.linkCopied') : t('lobby.copyLink')}
       </button>
       {copyFailed && (
-        <label className="flex w-full flex-col gap-1 text-sm text-gray-600">
+        <label className="flex w-full flex-col gap-1 text-sm text-gray-600 dark:text-gray-300">
           {t('lobby.copyFailed')}
           <input
             readOnly
             value={url}
             onFocus={(e) => e.currentTarget.select()}
-            className="rounded-lg border p-2 text-gray-900"
+            className="rounded-lg border p-2 text-gray-900 dark:text-gray-100"
           />
         </label>
       )}

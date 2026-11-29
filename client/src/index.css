@@ -23,3 +23,18 @@
     display: none;
   }
 }
+
+/* Dark mode follows the `dark` class on <html>, set by ThemeToggle (and index.html before paint). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    @apply bg-white text-gray-900;
+    color-scheme: light;
+  }
+
+  html.dark {
+    @apply bg-gray-950 text-gray-100;
+    color-scheme: dark;
+  }
+}

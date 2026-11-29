@@ -9,6 +9,14 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>"
     />
     <title>WhatNow?</title>
+    <script>
+      // Apply the saved or system theme before first paint, so dark mode doesn't flash white.
+      try {
+        var saved = localStorage.getItem('whatnow:theme');
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

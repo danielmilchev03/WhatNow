@@ -26,7 +26,7 @@ export function TagFilter({ deckId, selected, editable, onChange }: TagFilterPro
     return (
       <section>
         <h2 className="mb-2 font-semibold">{t('lobby.filtersTitle')}</h2>
-        <p className="text-gray-500">
+        <p className="text-gray-500 dark:text-gray-400">
           {selected.length ? selected.join(', ') : t('lobby.filtersAll')}
         </p>
       </section>
@@ -38,7 +38,7 @@ export function TagFilter({ deckId, selected, editable, onChange }: TagFilterPro
   return (
     <section>
       <h2 className="font-semibold">{t('lobby.filtersTitle')}</h2>
-      <p className="mb-2 text-sm text-gray-500">{t('lobby.filtersHint')}</p>
+      <p className="mb-2 text-sm text-gray-500 dark:text-gray-400">{t('lobby.filtersHint')}</p>
       <div className="flex flex-wrap gap-2">
         {tags.map((tag) => {
           const active = selected.includes(tag);
@@ -49,7 +49,9 @@ export function TagFilter({ deckId, selected, editable, onChange }: TagFilterPro
               aria-pressed={active}
               onClick={() => onChange(toggleTag(selected, tag))}
               className={`rounded-full border px-3 py-1 text-sm ${
-                active ? 'border-rose-600 bg-rose-600 text-white' : 'border-gray-300'
+                active
+                  ? 'border-rose-600 bg-rose-600 text-white'
+                  : 'border-gray-300 dark:border-gray-600'
               }`}
             >
               {tag}
