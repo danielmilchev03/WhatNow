@@ -2,6 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DECK_IDS, DECK_UNAVAILABLE_REASONS, ERROR_CODES } from '@whatnow/shared';
+import bg from './bg.json';
 import en from './en.json';
 
 const SRC_DIR = join(import.meta.dirname, '..');
@@ -51,6 +52,31 @@ describe('en.json', () => {
   it('explains every reason a deck can be unavailable', () => {
     for (const reason of DECK_UNAVAILABLE_REASONS) {
       expect(hasKey(`home.deckUnavailable.${reason}`), reason).toBe(true);
+    }
+  });
+});
+
+/** Every leaf as [path, value]. */
+function leaves(node: unknown, prefix = ''): [string, string][] {
+  if (typeof node === 'string') return [[prefix, node]];
+  return Object.entries(node as Record<string, unknown>).flatMap(([k, v]) =>
+    leaves(v, prefix ? `${prefix}.${k}` : k),
+  );
+}
+
+const placeholders = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+
+describe('bg.json', () => {
+  const enLeaves = new Map(leaves(en));
+  const bgLeaves = new Map(leaves(bg));
+
+  it('has exactly the same keys as en.json', () => {
+    expect([...bgLeaves.keys()].sort()).toEqual([...enLeaves.keys()].sort());
+  });
+
+  it('uses the same {{placeholders}} as English', () => {
+    for (const [key, text] of enLeaves) {
+      expect(placeholders(bgLeaves.get(key) ?? ''), key).toEqual(placeholders(text));
     }
   });
 });
