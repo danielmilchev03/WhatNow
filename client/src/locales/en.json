@@ -73,5 +73,15 @@
     "DECK_UNAVAILABLE": "That deck isn't available right now.",
     "NO_CARDS": "No cards matched those filters.",
     "INTERNAL": "Something went wrong on our side. Please try again."
+  },
+  "card": {
+    "durationMinutes": "⏱ {{count}} min",
+    "durationHours": "⏱ {{count}} h",
+    "price": "💰 {{price}}",
+    "setting": {
+      "indoor": "🏠 Indoor",
+      "outdoor": "🌳 Outdoor",
+      "both": "🏠🌳 Indoor or outdoor"
+    }
   }
 }

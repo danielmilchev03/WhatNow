@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { SETTINGS } from '@whatnow/shared';
+import { cardFacts } from './cardFacts';
+import en from './locales/en.json';
+
+describe('cardFacts', () => {
+  it('returns nothing without meta', () => {
+    expect(cardFacts(undefined)).toEqual([]);
+  });
+
+  it('shows short durations in minutes and longer ones in half hours', () => {
+    expect(cardFacts({ durationMinutes: 45 })).toEqual([
+      { key: 'card.durationMinutes', values: { count: 45 } },
+    ]);
+    expect(cardFacts({ durationMinutes: 90 })).toEqual([
+      { key: 'card.durationHours', values: { count: 1.5 } },
+    ]);
+    expect(cardFacts({ durationMinutes: 150 })).toEqual([
+      { key: 'card.durationHours', values: { count: 2.5 } },
+    ]);
+  });
+
+  it('shows price and setting in a fixed order', () => {
+    expect(cardFacts({ setting: 'outdoor', price: '$$', durationMinutes: 60 })).toEqual([
+      { key: 'card.durationHours', values: { count: 1 } },
+      { key: 'card.price', values: { price: '$$' } },
+      { key: 'card.setting.outdoor' },
+    ]);
+  });
+
+  it('ignores unknown values and unrelated meta', () => {
+    expect(cardFacts({ price: 'cheap', setting: 'space', year: 2010, placeQuery: 'x' })).toEqual(
+      [],
+    );
+  });
+
+  it('has a label for every setting', () => {
+    for (const setting of SETTINGS) expect(en.card.setting[setting]).toBeTruthy();
+  });
+});

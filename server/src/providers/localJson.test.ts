@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Card } from '@whatnow/shared';
+import { PRICE_LEVELS, SETTINGS, type Card } from '@whatnow/shared';
 import { LocalJsonProvider, collectTags, filterCards } from './localJson';
 
 const card = (id: string, tags: string[]): Card => ({ id, title: id, tags, source: 'local' });
@@ -45,6 +45,17 @@ describe.each([
       expect(c.source).toBe('local');
       expect(c.emoji).toBeTruthy();
       expect(c.tags.length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('activities deck', () => {
+  it('gives every activity a duration, price level and setting', async () => {
+    const cards = await new LocalJsonProvider('activities').getCards({});
+    for (const card of cards) {
+      expect(card.meta?.durationMinutes, card.id).toBeTypeOf('number');
+      expect(PRICE_LEVELS, card.id).toContain(card.meta?.price);
+      expect(SETTINGS, card.id).toContain(card.meta?.setting);
     }
   });
 });
