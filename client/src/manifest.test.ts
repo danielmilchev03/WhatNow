@@ -28,6 +28,14 @@ describe('web app manifest', () => {
     }
   });
 
+  it('has the PNG sizes Android and iOS need', () => {
+    const sizes = manifest.icons.map((i) => (i as { sizes?: string }).sizes);
+    expect(sizes).toContain('192x192');
+    expect(sizes).toContain('512x512');
+    expect(existsSync(join(CLIENT_DIR, 'public', 'apple-touch-icon.png'))).toBe(true);
+    expect(html).toContain('href="/apple-touch-icon.png"');
+  });
+
   it('is linked from index.html', () => {
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
   });
