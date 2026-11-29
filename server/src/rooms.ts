@@ -79,6 +79,17 @@ export function joinRoom(room: Room, player: { id: string; name: string }): Room
   return ok({ ...room, players: [...room.players, newPlayer] });
 }
 
+/** Host-only, lobby-only: sets the tag filter. Duplicates are dropped; an empty list means no filter. */
+export function setRoomTags(room: Room, playerId: string, tags: string[]): RoomResult {
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player) return fail('NOT_IN_ROOM');
+  if (!player.isHost) return fail('NOT_HOST');
+  if (room.status !== 'lobby') return fail('ROOM_ALREADY_STARTED');
+  const options: DeckOptions = { ...room.options, tags: [...new Set(tags)] };
+  if (options.tags?.length === 0) delete options.tags;
+  return ok({ ...room, options });
+}
+
 /** Starts swiping with the given cards. The caller fetches and shuffles them, so order is fixed here. */
 export function startRoom(room: Room, playerId: string, cards: Card[]): RoomResult {
   const player = room.players.find((p) => p.id === playerId);

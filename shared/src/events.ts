@@ -11,6 +11,11 @@ export interface JoinRoomPayload {
   name: string;
 }
 
+export interface RoomOptionsPayload {
+  /** Only cards with at least one of these tags are dealt. Empty means every card. */
+  tags: string[];
+}
+
 export interface VotePayload {
   cardId: string;
   like: boolean;
@@ -25,6 +30,8 @@ export interface ErrorPayload {
 export interface ClientToServerEvents {
   'room:create': (payload: CreateRoomPayload) => void;
   'room:join': (payload: JoinRoomPayload) => void;
+  /** Host only, in the lobby. */
+  'room:options': (payload: RoomOptionsPayload) => void;
   /** Host only. */
   'room:start': () => void;
   'card:vote': (payload: VotePayload) => void;

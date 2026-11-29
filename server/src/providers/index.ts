@@ -7,5 +7,5 @@ export function createDefaultRegistry(): ProviderRegistry {
     .register(new LocalJsonProvider('activities'));
 }
 
-export { LocalJsonProvider, filterCards } from './localJson';
+export { LocalJsonProvider, collectTags, filterCards } from './localJson';
 export { ProviderRegistry } from './registry';

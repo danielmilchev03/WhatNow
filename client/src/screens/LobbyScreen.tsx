@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import type { PublicRoom } from '@whatnow/shared';
 import { InviteShare } from '../components/InviteShare';
+import { TagFilter } from '../components/TagFilter';
 import { useRoom } from '../room';
 
 export function LobbyScreen({ room }: { room: PublicRoom }) {
   const { t } = useTranslation();
-  const { startRoom, leaveRoom } = useRoom();
+  const { startRoom, leaveRoom, setTags } = useRoom();
   const isHost = room.players.some((p) => p.id === room.selfId && p.isHost);
 
   return (
@@ -30,6 +31,13 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
           ))}
         </ul>
       </section>
+
+      <TagFilter
+        deckId={room.deckId}
+        selected={room.options.tags ?? []}
+        editable={isHost}
+        onChange={setTags}
+      />
 
       {isHost ? (
         <button

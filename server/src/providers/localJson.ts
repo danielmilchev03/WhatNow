@@ -18,6 +18,11 @@ const localCardSchema = z.object({
 
 const deckFileSchema = z.array(localCardSchema);
 
+/** Every tag used by the cards, sorted alphabetically. */
+export function collectTags(cards: Card[]): string[] {
+  return [...new Set(cards.flatMap((card) => card.tags))].sort((a, b) => a.localeCompare(b));
+}
+
 /** Keeps cards that have at least one of the requested tags, then applies the limit. */
 export function filterCards(cards: Card[], options: DeckOptions): Card[] {
   const tags = options.tags?.length ? new Set(options.tags) : undefined;

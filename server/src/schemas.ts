@@ -30,6 +30,10 @@ export const joinRoomSchema = z.object({
   name,
 });
 
+export const roomOptionsSchema = z.object({
+  tags: z.array(z.string().min(1).max(50)).max(50),
+});
+
 export const voteSchema = z.object({
   cardId: z.string().min(1).max(200),
   like: z.boolean(),
