@@ -40,3 +40,9 @@ describe('web app manifest', () => {
     expect(html).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
   });
 });
+
+describe('attribution assets', () => {
+  it('ships the TMDB logo the About screen shows', () => {
+    expect(existsSync(join(CLIENT_DIR, 'public', 'tmdb-logo.svg'))).toBe(true);
+  });
+});
