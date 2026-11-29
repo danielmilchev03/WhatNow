@@ -23,6 +23,15 @@ export function createDefaultRegistry(options: RegistryOptions = {}): ProviderRe
       }),
     )
     .register(new LocalJsonProvider('movies'))
+    .register(
+      new TmdbDiscoverProvider(tmdb, {
+        deckId: 'tv',
+        media: 'tv',
+        emoji: '📺',
+        region: options.region,
+      }),
+    )
+    .register(new LocalJsonProvider('tv'))
     .register(new LocalJsonProvider('activities'))
     .register(new LocalJsonProvider('food'));
 }

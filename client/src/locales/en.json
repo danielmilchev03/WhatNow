@@ -8,6 +8,7 @@
   },
   "decks": {
     "movies": "🎬 What to watch",
+    "tv": "📺 What to binge",
     "activities": "🌆 What to do",
     "places": "📍 Where to go",
     "food": "🍕 What to eat"

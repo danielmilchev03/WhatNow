@@ -1,0 +1,200 @@
+[
+  {
+    "id": "breaking-bad",
+    "title": "Breaking Bad",
+    "subtitle": "2008 · Crime",
+    "description": "A chemistry teacher turns to cooking meth to secure his family's future.",
+    "emoji": "🧪",
+    "tags": ["crime", "drama", "thriller"],
+    "meta": { "year": 2008, "seasons": 5 }
+  },
+  {
+    "id": "the-office",
+    "title": "The Office (US)",
+    "subtitle": "2005 · Comedy",
+    "description": "A mockumentary about the everyday chaos at a paper company.",
+    "emoji": "📎",
+    "tags": ["comedy"],
+    "meta": { "year": 2005, "seasons": 9 }
+  },
+  {
+    "id": "game-of-thrones",
+    "title": "Game of Thrones",
+    "subtitle": "2011 · Fantasy",
+    "description": "Noble families fight for the Iron Throne while an ancient threat returns.",
+    "emoji": "🐉",
+    "tags": ["fantasy", "drama", "adventure"],
+    "meta": { "year": 2011, "seasons": 8 }
+  },
+  {
+    "id": "friends",
+    "title": "Friends",
+    "subtitle": "1994 · Comedy",
+    "description": "Six friends navigate life and love in New York.",
+    "emoji": "☕",
+    "tags": ["comedy", "romance"],
+    "meta": { "year": 1994, "seasons": 10 }
+  },
+  {
+    "id": "stranger-things",
+    "title": "Stranger Things",
+    "subtitle": "2016 · Sci-Fi",
+    "description": "Kids in a small town face secret experiments and a monster from another world.",
+    "emoji": "🚲",
+    "tags": ["sci-fi", "horror", "drama"],
+    "meta": { "year": 2016, "seasons": 5 }
+  },
+  {
+    "id": "the-crown",
+    "title": "The Crown",
+    "subtitle": "2016 · Drama",
+    "description": "The reign of Queen Elizabeth II, from the 1940s onwards.",
+    "emoji": "👑",
+    "tags": ["drama", "history"],
+    "meta": { "year": 2016, "seasons": 6 }
+  },
+  {
+    "id": "sherlock",
+    "title": "Sherlock",
+    "subtitle": "2010 · Mystery",
+    "description": "A modern-day Sherlock Holmes solves crimes in London.",
+    "emoji": "🔍",
+    "tags": ["mystery", "crime", "drama"],
+    "meta": { "year": 2010, "seasons": 4 }
+  },
+  {
+    "id": "the-mandalorian",
+    "title": "The Mandalorian",
+    "subtitle": "2019 · Sci-Fi",
+    "description": "A lone bounty hunter protects a mysterious child across the galaxy.",
+    "emoji": "🪖",
+    "tags": ["sci-fi", "adventure", "action"],
+    "meta": { "year": 2019, "seasons": 3 }
+  },
+  {
+    "id": "brooklyn-nine-nine",
+    "title": "Brooklyn Nine-Nine",
+    "subtitle": "2013 · Comedy",
+    "description": "A talented but childish detective and his precinct crew.",
+    "emoji": "🚓",
+    "tags": ["comedy", "crime"],
+    "meta": { "year": 2013, "seasons": 8 }
+  },
+  {
+    "id": "dark",
+    "title": "Dark",
+    "subtitle": "2017 · Sci-Fi",
+    "description": "A child's disappearance exposes time travel and family secrets in a German town.",
+    "emoji": "🕳️",
+    "tags": ["sci-fi", "mystery", "thriller"],
+    "meta": { "year": 2017, "seasons": 3 }
+  },
+  {
+    "id": "the-last-of-us",
+    "title": "The Last of Us",
+    "subtitle": "2023 · Drama",
+    "description": "A smuggler escorts a teenage girl across a ruined America.",
+    "emoji": "🍄",
+    "tags": ["drama", "horror", "adventure"],
+    "meta": { "year": 2023, "seasons": 2 }
+  },
+  {
+    "id": "ted-lasso",
+    "title": "Ted Lasso",
+    "subtitle": "2020 · Comedy",
+    "description": "An American football coach takes over an English soccer team.",
+    "emoji": "⚽",
+    "tags": ["comedy", "sport", "drama"],
+    "meta": { "year": 2020, "seasons": 3 }
+  },
+  {
+    "id": "chernobyl",
+    "title": "Chernobyl",
+    "subtitle": "2019 · Drama",
+    "description": "The 1986 nuclear disaster and the people who cleaned it up.",
+    "emoji": "☢️",
+    "tags": ["drama", "history", "thriller"],
+    "meta": { "year": 2019, "seasons": 1 }
+  },
+  {
+    "id": "the-witcher",
+    "title": "The Witcher",
+    "subtitle": "2019 · Fantasy",
+    "description": "A monster hunter is bound by destiny to a young princess.",
+    "emoji": "⚔️",
+    "tags": ["fantasy", "action", "adventure"],
+    "meta": { "year": 2019, "seasons": 4 }
+  },
+  {
+    "id": "squid-game",
+    "title": "Squid Game",
+    "subtitle": "2021 · Thriller",
+    "description": "Desperate players compete in deadly children's games for a fortune.",
+    "emoji": "🦑",
+    "tags": ["thriller", "drama", "action"],
+    "meta": { "year": 2021, "seasons": 3 }
+  },
+  {
+    "id": "modern-family",
+    "title": "Modern Family",
+    "subtitle": "2009 · Comedy",
+    "description": "Three related families, one big messy household.",
+    "emoji": "🏡",
+    "tags": ["comedy", "family"],
+    "meta": { "year": 2009, "seasons": 11 }
+  },
+  {
+    "id": "the-bear",
+    "title": "The Bear",
+    "subtitle": "2022 · Drama",
+    "description": "A fine-dining chef comes home to run his family's sandwich shop.",
+    "emoji": "🥪",
+    "tags": ["drama", "comedy"],
+    "meta": { "year": 2022, "seasons": 4 }
+  },
+  {
+    "id": "planet-earth",
+    "title": "Planet Earth",
+    "subtitle": "2006 · Documentary",
+    "description": "The natural world filmed like never before.",
+    "emoji": "🌍",
+    "tags": ["documentary", "family"],
+    "meta": { "year": 2006, "seasons": 1 }
+  },
+  {
+    "id": "wednesday",
+    "title": "Wednesday",
+    "subtitle": "2022 · Mystery",
+    "description": "Wednesday Addams investigates a mystery at her new boarding school.",
+    "emoji": "🖤",
+    "tags": ["mystery", "comedy", "fantasy"],
+    "meta": { "year": 2022, "seasons": 2 }
+  },
+  {
+    "id": "the-boys",
+    "title": "The Boys",
+    "subtitle": "2019 · Action",
+    "description": "Vigilantes take on corrupt superheroes.",
+    "emoji": "🦸",
+    "tags": ["action", "sci-fi", "comedy"],
+    "meta": { "year": 2019, "seasons": 4 }
+  },
+  {
+    "id": "money-heist",
+    "title": "Money Heist",
+    "subtitle": "2017 · Crime",
+    "description": "A mastermind and his crew plan the perfect robbery of the Royal Mint of Spain.",
+    "emoji": "🎭",
+    "tags": ["crime", "thriller", "action"],
+    "meta": { "year": 2017, "seasons": 5 }
+  },
+  {
+    "id": "the-simpsons",
+    "title": "The Simpsons",
+    "subtitle": "1989 · Animation",
+    "description": "The longest-running family in Springfield.",
+    "emoji": "🍩",
+    "tags": ["animation", "comedy", "family"],
+    "meta": { "year": 1989, "seasons": 36 }
+  }
+]
