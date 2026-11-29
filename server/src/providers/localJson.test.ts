@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { Card } from '@whatnow/shared';
-import { LocalJsonProvider, filterCards } from './localJson';
+import { LocalJsonProvider, collectTags, filterCards } from './localJson';
 
 const card = (id: string, tags: string[]): Card => ({ id, title: id, tags, source: 'local' });
+
+describe('collectTags', () => {
+  it('returns each tag once, sorted', () => {
+    expect(collectTags([card('a', ['drama', 'comedy']), card('b', ['action', 'drama'])])).toEqual([
+      'action',
+      'comedy',
+      'drama',
+    ]);
+  });
+});
 
 describe('filterCards', () => {
   const cards = [card('a', ['drama']), card('b', ['comedy']), card('c', ['drama', 'comedy'])];

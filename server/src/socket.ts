@@ -9,11 +9,12 @@ import {
   generateRoomCode,
   joinRoom,
   normalizeRoomCode,
+  setRoomTags,
   shuffle,
   startRoom,
   toPublicRoom,
 } from './rooms';
-import { createRoomSchema, joinRoomSchema, voteSchema } from './schemas';
+import { createRoomSchema, joinRoomSchema, roomOptionsSchema, voteSchema } from './schemas';
 import type { RoomStore } from './store';
 
 interface SocketData {
@@ -121,6 +122,15 @@ export function attachSocketHandlers(io: TypedServer, { registry, store }: Socke
       store.set(result.value);
       enterRoom(socket, code, playerId);
       broadcastRoom(code);
+    });
+
+    on('room:options', roomOptionsSchema, ({ tags }) => {
+      const ctx = currentRoom();
+      if (!ctx) return;
+      const result = setRoomTags(ctx.room, ctx.playerId, tags);
+      if (!result.ok) return sendError(socket, result.error);
+      store.set(result.value);
+      broadcastRoom(ctx.room.code);
     });
 
     on('room:start', null, async () => {

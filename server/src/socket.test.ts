@@ -156,4 +156,51 @@ describe('socket flow', () => {
     guest.emit('room:start');
     expect((await error).code).toBe('NOT_HOST');
   });
+
+  it("deals only cards matching the host's tag filter", async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    await created;
+
+    const filtered = nextState(host, (r) => r.options.tags?.length === 1);
+    host.emit('room:options', { tags: ['horror'] });
+    expect((await filtered).options.tags).toEqual(['horror']);
+
+    const swiping = nextState(host, (r) => r.status === 'swiping');
+    host.emit('room:start');
+    const room = await swiping;
+    expect(room.cards.length).toBeGreaterThan(0);
+    for (const card of room.cards) expect(card.tags).toContain('horror');
+  });
+
+  it('reports NO_CARDS when the filter matches nothing', async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    await created;
+
+    const filtered = nextState(host, (r) => r.options.tags !== undefined);
+    host.emit('room:options', { tags: ['no-such-tag'] });
+    await filtered;
+
+    const error = nextError(host);
+    host.emit('room:start');
+    expect((await error).code).toBe('NO_CARDS');
+  });
+});
+
+describe('GET /api/decks/:deckId/tags', () => {
+  it('lists the tags of an available deck', async () => {
+    const res = await fetch(`${url}/api/decks/movies/tags`);
+    expect(res.status).toBe(200);
+    const tags = (await res.json()) as string[];
+    expect(tags).toContain('drama');
+    expect([...tags].sort()).toEqual(tags);
+  });
+
+  it('returns 404 for unknown or unavailable decks', async () => {
+    expect((await fetch(`${url}/api/decks/nope/tags`)).status).toBe(404);
+    expect((await fetch(`${url}/api/decks/places/tags`)).status).toBe(404);
+  });
 });

@@ -35,7 +35,10 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied!",
     "copyFailed": "Couldn't copy automatically. Copy the link below:",
-    "qrAlt": "QR code that opens this room"
+    "qrAlt": "QR code that opens this room",
+    "filtersTitle": "Filters",
+    "filtersHint": "Only cards with at least one selected tag are dealt. Pick none for everything.",
+    "filtersAll": "Everything"
   },
   "swipe": {
     "progress": "{{current}} / {{total}}",

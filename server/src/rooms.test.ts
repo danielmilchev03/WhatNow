@@ -10,6 +10,7 @@ import {
   isFinished,
   joinRoom,
   normalizeRoomCode,
+  setRoomTags,
   shuffle,
   startRoom,
   toPublicRoom,
@@ -98,6 +99,35 @@ describe('joinRoom', () => {
 
   it('rejects joining after the start', () => {
     expect(joinRoom(swiping(), { id: 'p3', name: 'Maria' })).toEqual({
+      ok: false,
+      error: 'ROOM_ALREADY_STARTED',
+    });
+  });
+});
+
+describe('setRoomTags', () => {
+  it('lets the host set a de-duplicated tag filter', () => {
+    const room = unwrap(setRoomTags(lobby(), 'p1', ['drama', 'comedy', 'drama']));
+    expect(room.options.tags).toEqual(['drama', 'comedy']);
+  });
+
+  it('removes the filter when given no tags', () => {
+    const filtered = unwrap(setRoomTags(lobby(), 'p1', ['drama']));
+    expect(unwrap(setRoomTags(filtered, 'p1', [])).options).toEqual({});
+  });
+
+  it('keeps other options', () => {
+    const room: Room = { ...lobby(), options: { limit: 10 } };
+    expect(unwrap(setRoomTags(room, 'p1', ['drama'])).options).toEqual({
+      limit: 10,
+      tags: ['drama'],
+    });
+  });
+
+  it('only lets the host change filters, and only in the lobby', () => {
+    expect(setRoomTags(lobby(), 'p2', ['drama'])).toEqual({ ok: false, error: 'NOT_HOST' });
+    expect(setRoomTags(lobby(), 'nobody', ['drama'])).toEqual({ ok: false, error: 'NOT_IN_ROOM' });
+    expect(setRoomTags(swiping(), 'p1', ['drama'])).toEqual({
       ok: false,
       error: 'ROOM_ALREADY_STARTED',
     });

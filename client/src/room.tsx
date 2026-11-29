@@ -12,6 +12,8 @@ interface RoomContextValue {
   lastMatch: string | null;
   createRoom: (deckId: DeckId, name: string) => void;
   joinRoom: (code: string, name: string) => void;
+  /** Host only: sets the lobby tag filter. */
+  setTags: (tags: string[]) => void;
   startRoom: () => void;
   vote: (cardId: string, like: boolean) => void;
   dismissError: () => void;
@@ -58,6 +60,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       lastMatch,
       createRoom: (deckId, name) => socket.emit('room:create', { deckId, name }),
       joinRoom: (code, name) => socket.emit('room:join', { code, name }),
+      setTags: (tags) => socket.emit('room:options', { tags }),
       startRoom: () => socket.emit('room:start'),
       vote: (cardId, like) => socket.emit('card:vote', { cardId, like }),
       dismissError: () => setError(null),
