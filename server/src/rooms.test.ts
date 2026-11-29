@@ -9,6 +9,7 @@ import {
   generateRoomCode,
   isFinished,
   joinRoom,
+  leaveRoom,
   normalizeRoomCode,
   setRoomTags,
   shuffle,
@@ -289,6 +290,63 @@ describe('computeAlmostMatches', () => {
   it('is empty when there are no votes or no players', () => {
     expect(computeAlmostMatches(swiping())).toEqual([]);
     expect(computeAlmostMatches({ ...swiping(), players: [] })).toEqual([]);
+  });
+});
+
+describe('leaveRoom', () => {
+  it('passes the host role to the next player when the host leaves', () => {
+    const room = unwrap(joinRoom(lobby(), { id: 'p3', name: 'Maria' }));
+    const after = unwrap(leaveRoom(room, 'p1')).room!;
+    expect(after.players).toEqual([
+      { id: 'p2', name: 'Ivan', isHost: true },
+      { id: 'p3', name: 'Maria', isHost: false },
+    ]);
+  });
+
+  it('keeps the host when someone else leaves', () => {
+    const after = unwrap(leaveRoom(lobby(), 'p2')).room!;
+    expect(after.players).toEqual([{ id: 'p1', name: 'Ana', isHost: true }]);
+  });
+
+  it('returns null when the last player leaves', () => {
+    const solo = createRoom({ code: 'ABCD', deckId: 'movies', host: { id: 'p1', name: 'Ana' } });
+    expect(unwrap(leaveRoom(solo, 'p1'))).toEqual({ room: null, newMatches: [] });
+  });
+
+  it('recomputes matches for the remaining players', () => {
+    let room = swiping();
+    room = vote(room, 'p1', 'a', true);
+    room = vote(room, 'p2', 'a', false);
+    room = vote(room, 'p1', 'b', true);
+    const { room: after, newMatches } = unwrap(leaveRoom(room, 'p2'));
+    expect(newMatches).toEqual(['a', 'b']);
+    expect(after!.matches).toEqual(['a', 'b']);
+    expect(after!.votes).toEqual({ a: { p1: true }, b: { p1: true } });
+  });
+
+  it('keeps existing matches first, in the order they happened', () => {
+    let room = swiping();
+    room = vote(room, 'p1', 'c', true);
+    room = vote(room, 'p2', 'c', true);
+    room = vote(room, 'p1', 'a', true);
+    const { room: after, newMatches } = unwrap(leaveRoom(room, 'p2'));
+    expect(newMatches).toEqual(['a']);
+    expect(after!.matches).toEqual(['c', 'a']);
+  });
+
+  it('finishes the room when everyone left has voted on every card', () => {
+    let room = swiping();
+    for (const id of ['a', 'b', 'c']) room = vote(room, 'p1', id, false);
+    expect(room.status).toBe('swiping');
+    expect(unwrap(leaveRoom(room, 'p2')).room!.status).toBe('done');
+  });
+
+  it('does not finish a lobby', () => {
+    expect(unwrap(leaveRoom(lobby(), 'p2')).room!.status).toBe('lobby');
+  });
+
+  it('rejects players who are not in the room', () => {
+    expect(leaveRoom(lobby(), 'nobody')).toEqual({ ok: false, error: 'NOT_IN_ROOM' });
   });
 });
 

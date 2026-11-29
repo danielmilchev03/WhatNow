@@ -190,6 +190,66 @@ describe('socket flow', () => {
   });
 });
 
+describe('leaving', () => {
+  async function twoPlayerRoom() {
+    const host = client();
+    const guest = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    const { code } = await created;
+    const joined = nextState(host, (r) => r.players.length === 2);
+    guest.emit('room:join', { code, name: 'Ivan' });
+    await joined;
+    return { host, guest, code };
+  }
+
+  it('passes the host role on when the host leaves', async () => {
+    const { host, guest } = await twoPlayerRoom();
+    const promoted = nextState(guest, (r) => r.players.length === 1);
+    host.emit('room:leave');
+    const room = await promoted;
+    expect(room.players).toEqual([expect.objectContaining({ name: 'Ivan', isHost: true })]);
+  });
+
+  it('treats a disconnect as leaving', async () => {
+    const { host, guest } = await twoPlayerRoom();
+    const alone = nextState(host, (r) => r.players.length === 1);
+    guest.disconnect();
+    expect((await alone).players.map((p) => p.name)).toEqual(['Ana']);
+  });
+
+  it('turns cards into matches when the only nope leaves mid-swipe', async () => {
+    const { host, guest } = await twoPlayerRoom();
+    const swiping = nextState(host, (r) => r.status === 'swiping');
+    host.emit('room:start');
+    const cardId = (await swiping).cards[0]!.id;
+
+    const hostVoted = nextState(host, (r) => r.myVotes[cardId] === true);
+    host.emit('card:vote', { cardId, like: true });
+    await hostVoted;
+    const guestVoted = nextState(guest, (r) => r.myVotes[cardId] === false);
+    guest.emit('card:vote', { cardId, like: false });
+    await guestVoted;
+
+    const match = new Promise((resolve) => host.once('match', resolve));
+    guest.emit('room:leave');
+    expect(await match).toEqual({ cardId });
+  });
+
+  it('deletes the room when the last player leaves', async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana' });
+    const { code } = await created;
+    host.emit('room:leave');
+
+    const other = client();
+    const error = nextError(other);
+    other.emit('room:join', { code, name: 'Ivan' });
+    expect((await error).code).toBe('ROOM_NOT_FOUND');
+  });
+});
+
 describe('GET /api/decks/:deckId/tags', () => {
   it('lists the tags of an available deck', async () => {
     const res = await fetch(`${url}/api/decks/movies/tags`);

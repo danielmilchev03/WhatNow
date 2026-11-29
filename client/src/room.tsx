@@ -66,8 +66,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       dismissError: () => setError(null),
       dismissMatch: (cardId) => setLastMatch((current) => clearMatchIf(current, cardId)),
       leaveRoom: () => {
-        // A fresh connection means the server stops sending this tab updates for the old room.
-        socket.disconnect().connect();
+        socket.emit('room:leave');
         setRoom(null);
         setLastMatch(null);
       },
