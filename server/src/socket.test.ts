@@ -280,6 +280,36 @@ describe('leaving', () => {
   });
 });
 
+describe('find a place for a match', () => {
+  it('sends everyone to a places lobby for the matched activity', async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'activities', name: 'Ana' });
+    await created;
+    const swiping = nextState(host, (r) => r.status === 'swiping');
+    host.emit('room:start');
+    const room = await swiping;
+
+    const done = nextState(host, (r) => r.status === 'done');
+    for (const c of room.cards) host.emit('card:vote', { cardId: c.id, like: c.id === 'bowling' });
+    await done;
+
+    const placesLobby = nextState(host, (r) => r.deckId === 'places');
+    host.emit('room:findPlace', { cardId: 'bowling' });
+    const next = await placesLobby;
+    expect(next.status).toBe('lobby');
+    expect(next.options.placeQuery).toEqual({
+      tag: 'leisure=bowling_alley',
+      label: 'Bowling',
+      emoji: '🎳',
+    });
+
+    const error = nextError(host);
+    host.emit('room:start');
+    expect((await error).code).toBe('LOCATION_REQUIRED');
+  });
+});
+
 describe('reconnect', () => {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -4,6 +4,7 @@ import {
   OverpassPlacesProvider,
   boundingBox,
   buildOverpassQuery,
+  buildTagQuery,
   distanceMeters,
   toPlaceCard,
 } from './places';
@@ -59,6 +60,14 @@ describe('buildOverpassQuery', () => {
         ');',
         'out center tags;',
       ].join('\n'),
+    );
+  });
+});
+
+describe('buildTagQuery', () => {
+  it('asks for named places with exactly that tag', () => {
+    expect(buildTagQuery(SOFIA, 'leisure=bowling_alley')).toContain(
+      '  nw["leisure"="bowling_alley"]["name"];',
     );
   });
 });
@@ -181,5 +190,30 @@ describe('OverpassPlacesProvider', () => {
   it('fails on HTTP errors', async () => {
     const failing: FetchFn = async () => new Response('busy', { status: 429 });
     await expect(provider(failing).getCards({ location: SOFIA })).rejects.toThrow('429');
+  });
+
+  it('searches one kind of place for a follow-up, labelled like the matched card', async () => {
+    const alley = {
+      type: 'node',
+      id: 7,
+      lat: 42.698,
+      lon: 23.322,
+      tags: { leisure: 'bowling_alley', name: 'Strike Zone' },
+    };
+    const fetchFn = vi.fn<FetchFn>(async () => Response.json({ elements: [alley] }));
+    const p = provider(fetchFn);
+    const cards = await p.getCards({
+      location: SOFIA,
+      placeQuery: { tag: 'leisure=bowling_alley', label: 'Bowling', emoji: '🎳' },
+    });
+    expect(cards).toEqual([
+      expect.objectContaining({ title: 'Strike Zone', subtitle: 'Bowling', emoji: '🎳' }),
+    ]);
+    const query = new URLSearchParams(String(fetchFn.mock.calls[0]![1]?.body)).get('data')!;
+    expect(query).toContain('nw["leisure"="bowling_alley"]["name"];');
+
+    // A normal places search for the same area is cached separately.
+    await p.getCards({ location: SOFIA });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 });

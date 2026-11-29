@@ -44,12 +44,20 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
         <LocationPicker location={room.options.location} editable={isHost} onChange={setLocation} />
       )}
 
-      <TagFilter
-        deckId={room.deckId}
-        selected={room.options.tags ?? []}
-        editable={isHost}
-        onChange={setTags}
-      />
+      {room.options.placeQuery ? (
+        <p className="rounded-lg bg-rose-50 p-3 text-center font-semibold dark:bg-rose-950">
+          {t('lobby.lookingFor', {
+            place: `${room.options.placeQuery.emoji ?? '📍'} ${room.options.placeQuery.label}`,
+          })}
+        </p>
+      ) : (
+        <TagFilter
+          deckId={room.deckId}
+          selected={room.options.tags ?? []}
+          editable={isHost}
+          onChange={setTags}
+        />
+      )}
 
       {isHost ? (
         <button

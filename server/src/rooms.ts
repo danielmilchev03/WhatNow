@@ -228,6 +228,42 @@ export function startNextRound(room: Room, playerId: string): RoomResult {
   return ok({ ...room, status: 'swiping', cards, votes: {}, matches: [], round: room.round + 1 });
 }
 
+/** `key=value` OpenStreetMap tags that a card may carry in `meta.placeQuery`. */
+export const PLACE_QUERY_PATTERN = /^[a-z_:]+=[a-z0-9_]+$/;
+
+/**
+ * Host-only, once a round is done: turns a matched card that has a `meta.placeQuery`
+ * (e.g. bowling) into a places round for the same players, back in the lobby so the
+ * host can pick a location. A location from an earlier places round is kept.
+ */
+export function startPlaceFollowUp(room: Room, playerId: string, cardId: string): RoomResult {
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player) return fail('NOT_IN_ROOM');
+  if (!player.isHost) return fail('NOT_HOST');
+  if (room.status !== 'done') return fail('ROUND_NOT_FINISHED');
+  const card = room.cards.find((c) => c.id === cardId);
+  const tag = card?.meta?.placeQuery;
+  if (!card || !room.matches.includes(cardId) || typeof tag !== 'string') {
+    return fail('NO_PLACE_FOR_CARD');
+  }
+  if (!PLACE_QUERY_PATTERN.test(tag)) return fail('NO_PLACE_FOR_CARD');
+
+  const options: DeckOptions = {
+    placeQuery: { tag, label: card.title, ...(card.emoji ? { emoji: card.emoji } : {}) },
+  };
+  if (room.options.location) options.location = room.options.location;
+  return ok({
+    ...room,
+    deckId: 'places',
+    options,
+    status: 'lobby',
+    cards: [],
+    votes: {},
+    matches: [],
+    round: 1,
+  });
+}
+
 /** How many current cards each player has voted on, in `players` order. Counts only, never votes. */
 export function computeProgress(room: Room): PlayerProgress[] {
   return room.players.map((p) => ({

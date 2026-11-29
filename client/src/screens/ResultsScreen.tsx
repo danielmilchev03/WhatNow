@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import type { PublicRoom } from '@whatnow/shared';
 import { useRoom } from '../room';
+import { FindPlaceButton } from '../components/FindPlaceButton';
 import { ShareResult } from '../components/ShareResult';
 import { nextRoundCardIds } from '../rounds';
 import { sharedPicks } from '../share';
 
 export function ResultsScreen({ room }: { room: PublicRoom }) {
   const { t } = useTranslation();
-  const { leaveRoom, nextRound } = useRoom();
+  const { leaveRoom, nextRound, findPlace } = useRoom();
   const isHost = room.players.some((p) => p.id === room.selfId && p.isHost);
   const done = room.status === 'done';
   const candidates = nextRoundCardIds(room);
@@ -40,6 +41,11 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
           <p className="font-semibold">{t('results.winnerTitle')}</p>
           <span className="text-6xl">{winner.emoji}</span>
           <p className="text-2xl font-bold">{winner.title}</p>
+          {isHost && typeof winner.meta?.placeQuery === 'string' && (
+            <div className="rounded-lg bg-white">
+              <FindPlaceButton card={winner} onFind={findPlace} />
+            </div>
+          )}
         </section>
       )}
 
@@ -53,12 +59,13 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
               className="flex items-center gap-3 rounded-lg bg-rose-50 dark:bg-rose-950 p-3"
             >
               <span className="text-3xl">{card.emoji}</span>
-              <div>
+              <div className="flex-1">
                 <p className="font-semibold">{card.title}</p>
                 {card.subtitle && (
                   <p className="text-sm text-gray-500 dark:text-gray-400">{card.subtitle}</p>
                 )}
               </div>
+              {isHost && done && <FindPlaceButton card={card} onFind={findPlace} />}
             </li>
           ))}
         </ul>

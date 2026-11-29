@@ -16,6 +16,13 @@ const location = z.object({
 const deckOptions = z.object({
   tags: z.array(z.string().max(50)).max(50).optional(),
   location: location.optional(),
+  placeQuery: z
+    .object({
+      tag: z.string().regex(/^[a-z_:]+=[a-z0-9_]+$/),
+      label: z.string().trim().min(1).max(100),
+      emoji: z.string().max(16).optional(),
+    })
+    .optional(),
   region: z.string().length(2).optional(),
   limit: z.number().int().positive().max(200).optional(),
 });
@@ -39,6 +46,10 @@ export const rejoinSchema = z.object({
 export const roomOptionsSchema = z.object({
   tags: z.array(z.string().min(1).max(50)).max(50).optional(),
   location: location.nullable().optional(),
+});
+
+export const findPlaceSchema = z.object({
+  cardId: z.string().min(1).max(200),
 });
 
 export const voteSchema = z.object({

@@ -60,7 +60,8 @@
       "notFound": "Couldn't find that place. Try another name.",
       "failed": "Couldn't get a location. Type a city instead."
     },
-    "loadingCards": "Loading cards…"
+    "loadingCards": "Loading cards…",
+    "lookingFor": "Looking for: {{place}} nearby"
   },
   "swipe": {
     "progress": "{{current}} / {{total}}",
@@ -85,7 +86,8 @@
     "nextRoundHint": "Swipe again on just these {{count}} cards to pick one.",
     "waitingForHost": "Waiting for the host…",
     "winnerTitle": "🏆 Tonight's pick",
-    "roundLabel": "Round {{round}}"
+    "roundLabel": "Round {{round}}",
+    "findNearby": "📍 Find one nearby"
   },
   "errors": {
     "INVALID_PAYLOAD": "Something about that request wasn't right. Please try again.",
@@ -104,7 +106,8 @@
     "ROUND_NOT_FINISHED": "Wait until everyone has finished this round.",
     "NOTHING_TO_NARROW": "There's nothing left to narrow down.",
     "LOCATION_REQUIRED": "Pick a location first.",
-    "PROVIDER_FAILED": "Couldn't load cards right now. Please try again in a moment."
+    "PROVIDER_FAILED": "Couldn't load cards right now. Please try again in a moment.",
+    "NO_PLACE_FOR_CARD": "There's no place to look up for that card."
   },
   "card": {
     "durationMinutes": "⏱ {{count}} min",
