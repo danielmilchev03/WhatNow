@@ -32,6 +32,15 @@ export function SwipeScreen({ room }: { room: PublicRoom }) {
 
   return (
     <div className="flex flex-col gap-4 overflow-x-hidden">
+      {room.combo && (
+        <p className="text-center text-sm font-semibold">
+          {t('combo.step', {
+            step: room.combo.step + 1,
+            total: room.combo.decks.length,
+            deck: t(`decks.${room.deckId}`),
+          })}
+        </p>
+      )}
       <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         {t('swipe.progress', { current: index + 1, total: room.cards.length })}
       </p>

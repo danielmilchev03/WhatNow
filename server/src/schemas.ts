@@ -31,6 +31,7 @@ export const createRoomSchema = z.object({
   deckId: z.enum(DECK_IDS),
   name,
   options: deckOptions.optional(),
+  combo: z.boolean().optional(),
 });
 
 export const joinRoomSchema = z.object({
@@ -46,6 +47,10 @@ export const rejoinSchema = z.object({
 export const roomOptionsSchema = z.object({
   tags: z.array(z.string().min(1).max(50)).max(50).optional(),
   location: location.nullable().optional(),
+});
+
+export const comboPickSchema = z.object({
+  cardId: z.string().min(1).max(200),
 });
 
 export const findPlaceSchema = z.object({

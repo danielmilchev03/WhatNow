@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  COMBO_DECKS,
   PLAYER_NAME_MAX_LENGTH,
   ROOM_CODE_LENGTH,
   type DeckId,
@@ -15,6 +16,7 @@ export function HomeScreen() {
   const { createRoom, joinRoom } = useRoom();
   const [decks, setDecks] = useState<DeckInfo[]>([]);
   const [deckId, setDeckId] = useState<DeckId>('movies');
+  const [combo, setCombo] = useState(false);
   const [name, setName] = useState('');
   const [invitedCode] = useState(() => inviteCodeFromPath(window.location.pathname));
   const [code, setCode] = useState(invitedCode ?? '');
@@ -34,7 +36,7 @@ export function HomeScreen() {
   const onCreate = (e: FormEvent) => {
     e.preventDefault();
     if (trimmedName) {
-      createRoom(deckId, trimmedName);
+      createRoom(deckId, trimmedName, combo);
       // Drop /r/CODE so the stale invite code isn't pre-filled again after leaving the room.
       history.replaceState(null, '', '/');
     }
@@ -77,9 +79,12 @@ export function HomeScreen() {
                 type="radio"
                 name="deck"
                 value={deck.id}
-                checked={deckId === deck.id}
+                checked={!combo && deckId === deck.id}
                 disabled={!deck.available}
-                onChange={() => setDeckId(deck.id)}
+                onChange={() => {
+                  setDeckId(deck.id);
+                  setCombo(false);
+                }}
                 className="mt-1"
               />
               <span className="flex flex-col">
@@ -92,6 +97,24 @@ export function HomeScreen() {
               </span>
             </label>
           ))}
+          {COMBO_DECKS.every((id) => decks.some((d) => d.id === id && d.available)) && (
+            <label className="flex items-start gap-2">
+              <input
+                type="radio"
+                name="deck"
+                value="combo"
+                checked={combo}
+                onChange={() => setCombo(true)}
+                className="mt-1"
+              />
+              <span className="flex flex-col">
+                {t('home.combo')}
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {COMBO_DECKS.map((id) => t(`decks.${id}`)).join(' → ')}
+                </span>
+              </span>
+            </label>
+          )}
         </fieldset>
         <button
           type="submit"

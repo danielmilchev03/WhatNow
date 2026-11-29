@@ -36,6 +36,22 @@ export interface GeoLocation {
   label?: string;
 }
 
+/** "Combo night": these decks are played one after another, one pick from each. */
+export const COMBO_DECKS: readonly DeckId[] = ['activities', 'food', 'movies'];
+
+export interface ComboPick {
+  deckId: DeckId;
+  card: Card;
+}
+
+export interface ComboState {
+  decks: DeckId[];
+  /** Index into `decks` of the deck being played. */
+  step: number;
+  /** The host's choice from each finished step, in order. */
+  picks: ComboPick[];
+}
+
 /** Decks that need a location before they can start. */
 export const LOCATION_DECKS: readonly DeckId[] = ['places'];
 
@@ -104,6 +120,8 @@ export interface Room {
   matches: string[];
   /** 1 for the first round; "One more round" increments it. */
   round: number;
+  /** Set for a combo night. */
+  combo?: ComboState;
 }
 
 /** A card liked by at least half of the players, but not by everyone. */
@@ -131,6 +149,7 @@ export interface PublicRoom {
   cards: Card[];
   matches: string[];
   round: number;
+  combo?: ComboState;
   /** Cards liked by ≥ 50% of players, most likes first. Empty until the room is done. */
   almostMatches: AlmostMatch[];
   /** One entry per current player, in `players` order. */
@@ -159,6 +178,7 @@ export const ERROR_CODES = [
   'LOCATION_REQUIRED',
   'PROVIDER_FAILED',
   'NO_PLACE_FOR_CARD',
+  'NOT_A_COMBO',
   'INTERNAL',
 ] as const;
 

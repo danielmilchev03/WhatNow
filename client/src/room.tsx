@@ -11,7 +11,7 @@ interface RoomContextValue {
   errorSeq: number;
   /** Card id of the most recent match, until dismissed. */
   lastMatch: string | null;
-  createRoom: (deckId: DeckId, name: string) => void;
+  createRoom: (deckId: DeckId, name: string, combo?: boolean) => void;
   joinRoom: (code: string, name: string) => void;
   /** Host only: sets the lobby tag filter. */
   setTags: (tags: string[]) => void;
@@ -27,6 +27,8 @@ interface RoomContextValue {
   nextRound: () => void;
   /** Host only, once the round is done: a places round for a matched card. */
   findPlace: (cardId: string) => void;
+  /** Host only, combo night: keep this card and move to the next deck. */
+  comboPick: (cardId: string) => void;
 }
 
 const RoomContext = createContext<RoomContextValue | null>(null);
@@ -79,7 +81,8 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       error,
       errorSeq,
       lastMatch,
-      createRoom: (deckId, name) => socket.emit('room:create', { deckId, name }),
+      createRoom: (deckId, name, combo) =>
+        socket.emit('room:create', { deckId, name, ...(combo ? { combo } : {}) }),
       joinRoom: (code, name) => socket.emit('room:join', { code, name }),
       setTags: (tags) => socket.emit('room:options', { tags }),
       setLocation: (location) => socket.emit('room:options', { location }),
@@ -87,6 +90,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       vote: (cardId, like) => socket.emit('card:vote', { cardId, like }),
       nextRound: () => socket.emit('room:nextRound'),
       findPlace: (cardId) => socket.emit('room:findPlace', { cardId }),
+      comboPick: (cardId) => socket.emit('room:comboPick', { cardId }),
       dismissError: () => setError(null),
       dismissMatch: (cardId) => setLastMatch((current) => clearMatchIf(current, cardId)),
       leaveRoom: () => {

@@ -310,6 +310,44 @@ describe('find a place for a match', () => {
   });
 });
 
+describe('combo night', () => {
+  it('plays activities, food and movies in a row and ends with the plan', async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'movies', name: 'Ana', combo: true });
+    expect((await created).deckId).toBe('activities');
+
+    let swiping = nextState(host, (r) => r.status === 'swiping');
+    host.emit('room:start');
+    let room = await swiping;
+    const picked: string[] = [];
+
+    for (const nextDeck of ['food', 'movies', null]) {
+      const done = nextState(host, (r) => r.status === 'done');
+      for (const c of room.cards) host.emit('card:vote', { cardId: c.id, like: true });
+      const finished = await done;
+      const choice = finished.matches[0]!;
+      picked.push(choice);
+
+      if (nextDeck) {
+        swiping = nextState(host, (r) => r.status === 'swiping' && r.deckId === nextDeck);
+        host.emit('room:comboPick', { cardId: choice });
+        room = await swiping;
+      } else {
+        const plan = nextState(host, (r) => r.combo?.picks.length === 3);
+        host.emit('room:comboPick', { cardId: choice });
+        room = await plan;
+      }
+    }
+
+    expect(room.combo!.picks.map((p) => [p.deckId, p.card.id])).toEqual([
+      ['activities', picked[0]],
+      ['food', picked[1]],
+      ['movies', picked[2]],
+    ]);
+  });
+});
+
 describe('reconnect', () => {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
 import type { ZodType } from 'zod';
 import {
+  COMBO_DECKS,
   LOCATION_DECKS,
   type ClientToServerEvents,
   type ErrorCode,
@@ -15,15 +16,18 @@ import {
   joinRoom,
   leaveRoom,
   normalizeRoomCode,
+  pickComboCard,
   setRoomLocation,
   setRoomTags,
   shuffle,
+  startComboStep,
   startNextRound,
   startPlaceFollowUp,
   startRoom,
   toPublicRoom,
 } from './rooms';
 import {
+  comboPickSchema,
   createRoomSchema,
   findPlaceSchema,
   joinRoomSchema,
@@ -201,11 +205,20 @@ export function attachSocketHandlers(
       return { room, playerId };
     };
 
-    on('room:create', createRoomSchema, ({ deckId, name, options }) => {
-      if (!registry.get(deckId)) return sendError(socket, 'DECK_UNAVAILABLE');
+    on('room:create', createRoomSchema, ({ deckId, name, options, combo }) => {
+      const decks = combo ? COMBO_DECKS : [deckId];
+      if (decks.some((d) => !registry.get(d))) return sendError(socket, 'DECK_UNAVAILABLE');
       const code = generateRoomCode((c) => store.has(c));
       const playerId = randomUUID();
-      store.set(createRoom({ code, deckId, options, host: { id: playerId, name } }));
+      store.set(
+        createRoom({
+          code,
+          deckId,
+          options,
+          host: { id: playerId, name },
+          ...(combo ? { combo: COMBO_DECKS } : {}),
+        }),
+      );
       enterRoom(socket, code, playerId);
       broadcastRoom(code);
     });
@@ -279,6 +292,31 @@ export function attachSocketHandlers(
     });
 
     on('room:leave', null, () => removePlayer(socket));
+
+    on('room:comboPick', comboPickSchema, async ({ cardId }) => {
+      const ctx = currentRoom();
+      if (!ctx) return;
+      const picked = pickComboCard(ctx.room, ctx.playerId, cardId);
+      if (!picked.ok) return sendError(socket, picked.error);
+      const { room, nextDeck } = picked.value;
+      store.set(room);
+      if (!nextDeck) return broadcastRoom(room.code);
+
+      let cards;
+      try {
+        cards = shuffle(await registry.getCards(nextDeck, {}));
+      } catch (err) {
+        console.error(`[socket] loading ${nextDeck} cards failed`, err);
+        return sendError(socket, 'PROVIDER_FAILED');
+      }
+      // Re-read after the await, so votes or leaves in the meantime aren't lost.
+      const latest = store.get(room.code);
+      if (!latest) return sendError(socket, 'ROOM_NOT_FOUND');
+      const started = startComboStep(latest, nextDeck, cards);
+      if (!started.ok) return sendError(socket, started.error);
+      store.set(started.value);
+      broadcastRoom(room.code);
+    });
 
     on('room:findPlace', findPlaceSchema, ({ cardId }) => {
       const ctx = currentRoom();

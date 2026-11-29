@@ -22,7 +22,11 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
       <div className="text-center">
         <p className="text-sm text-gray-500 dark:text-gray-400">{t('lobby.codeLabel')}</p>
         <p className="font-mono text-5xl font-bold tracking-widest">{room.code}</p>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t(`decks.${room.deckId}`)}</p>
+        {!room.combo && (
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {t(`decks.${room.deckId}`)}
+          </p>
+        )}
       </div>
 
       <InviteShare code={room.code} />
@@ -44,7 +48,13 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
         <LocationPicker location={room.options.location} editable={isHost} onChange={setLocation} />
       )}
 
-      {room.options.placeQuery ? (
+      {room.combo ? (
+        <p className="rounded-lg bg-rose-50 p-3 text-center dark:bg-rose-950">
+          <span className="font-semibold">{t('home.combo')}</span>
+          <br />
+          {room.combo.decks.map((id) => t(`decks.${id}`)).join(' → ')}
+        </p>
+      ) : room.options.placeQuery ? (
         <p className="rounded-lg bg-rose-50 p-3 text-center font-semibold dark:bg-rose-950">
           {t('lobby.lookingFor', {
             place: `${room.options.placeQuery.emoji ?? '📍'} ${room.options.placeQuery.label}`,

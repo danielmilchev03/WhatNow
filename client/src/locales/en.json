@@ -26,7 +26,8 @@
     "deckUnavailable": {
       "MISSING_API_KEY": "Not available: this deck needs an API key on the server.",
       "NO_PROVIDER": "Not available right now."
-    }
+    },
+    "combo": "🌙 Combo night"
   },
   "lobby": {
     "codeLabel": "Room code",
@@ -107,7 +108,8 @@
     "NOTHING_TO_NARROW": "There's nothing left to narrow down.",
     "LOCATION_REQUIRED": "Pick a location first.",
     "PROVIDER_FAILED": "Couldn't load cards right now. Please try again in a moment.",
-    "NO_PLACE_FOR_CARD": "There's no place to look up for that card."
+    "NO_PLACE_FOR_CARD": "There's no place to look up for that card.",
+    "NOT_A_COMBO": "This room isn't playing a combo night."
   },
   "card": {
     "durationMinutes": "⏱ {{count}} min",
@@ -156,5 +158,12 @@
   "attribution": {
     "osm": "© OpenStreetMap contributors",
     "foursquare": "Powered by Foursquare"
+  },
+  "combo": {
+    "step": "🌙 Step {{step}} of {{total}} · {{deck}}",
+    "choose": "Choose this",
+    "chooseHint": "Choose one to move on to {{deck}}.",
+    "chooseLastHint": "Choose one to finish the plan.",
+    "planTitle": "🌙 The plan for tonight"
   }
 }

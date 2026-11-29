@@ -26,6 +26,24 @@ describe('sharedPicks', () => {
     expect(picks.map((c) => c.id)).toEqual(['sushi', 'walk', 'pizza']);
   });
 
+  it("uses a finished combo night's picks, in order", () => {
+    const picks = sharedPicks({
+      cards: [],
+      matches: [],
+      almostMatches: [],
+      combo: {
+        decks: ['activities', 'food', 'movies'],
+        step: 3,
+        picks: [
+          { deckId: 'activities', card: cards[2]! },
+          { deckId: 'food', card: cards[1]! },
+          { deckId: 'movies', card: cards[0]! },
+        ],
+      },
+    });
+    expect(picks.map((c) => c.id)).toEqual(['walk', 'pizza', 'inception']);
+  });
+
   it('is empty without matches', () => {
     expect(sharedPicks({ cards, matches: [], almostMatches: [{ cardId: 'a', likes: 1 }] })).toEqual(
       [],
