@@ -90,7 +90,8 @@
       "indoor": "🏠 Indoor",
       "outdoor": "🌳 Outdoor",
       "both": "🏠🌳 Indoor or outdoor"
-    }
+    },
+    "rating": "⭐ {{rating}}"
   },
   "share": {
     "text": "Tonight: {{picks}} 🎉",
@@ -101,5 +102,15 @@
   "theme": {
     "toDark": "Switch to dark mode",
     "toLight": "Switch to light mode"
+  },
+  "about": {
+    "link": "About & credits",
+    "title": "About WhatNow?",
+    "intro": "Swipe cards together with friends. When everyone likes the same card, it's a match.",
+    "sourcesTitle": "Data sources",
+    "local": "Activities, food and the offline movie deck are written for this app.",
+    "tmdbName": "The Movie Database (TMDB)",
+    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "close": "Back"
   }
 }
