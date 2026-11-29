@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { DECK_IDS, PLAYER_NAME_MAX_LENGTH, ROOM_CODE_LENGTH } from '@whatnow/shared';
+import {
+  CUSTOM_CARD_MAX_LENGTH,
+  DECK_IDS,
+  PLAYER_NAME_MAX_LENGTH,
+  ROOM_CODE_LENGTH,
+} from '@whatnow/shared';
 
 // Runtime validation for socket payloads: TypeScript types do not exist at runtime,
 // so anything a client sends is checked here before it reaches the room logic.
@@ -47,6 +52,8 @@ export const rejoinSchema = z.object({
 export const roomOptionsSchema = z.object({
   tags: z.array(z.string().min(1).max(50)).max(50).optional(),
   location: location.nullable().optional(),
+  addCustomCard: z.string().trim().min(1).max(CUSTOM_CARD_MAX_LENGTH).optional(),
+  removeCustomCard: z.string().trim().min(1).max(CUSTOM_CARD_MAX_LENGTH).optional(),
 });
 
 export const comboPickSchema = z.object({

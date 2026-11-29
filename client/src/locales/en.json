@@ -11,7 +11,8 @@
     "tv": "📺 What to binge",
     "activities": "🌆 What to do",
     "places": "📍 Where to go",
-    "food": "🍕 What to eat"
+    "food": "🍕 What to eat",
+    "custom": "✏️ Our own ideas"
   },
   "home": {
     "nameLabel": "Your name",
@@ -62,7 +63,18 @@
       "failed": "Couldn't get a location. Type a city instead."
     },
     "loadingCards": "Loading cards…",
-    "lookingFor": "Looking for: {{place}} nearby"
+    "lookingFor": "Looking for: {{place}} nearby",
+    "custom": {
+      "title": "Your cards",
+      "hint": "Add the options you're choosing between, one per card.",
+      "placeholder": "e.g. Sushi at Kanpai",
+      "label": "New card",
+      "add": "Add",
+      "remove": "Remove {{title}}",
+      "empty": "No cards yet.",
+      "waitingForHost": "The host is adding cards…",
+      "needed": "Add at least 2 cards to start"
+    }
   },
   "swipe": {
     "progress": "{{current}} / {{total}}",

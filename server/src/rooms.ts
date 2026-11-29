@@ -1,4 +1,5 @@
 import {
+  CUSTOM_CARDS_MAX,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
   type AlmostMatch,
@@ -112,6 +113,31 @@ export function setRoomLocation(
   if (location) options.location = location;
   else delete options.location;
   return ok({ ...room, options });
+}
+
+/**
+ * Host-only, lobby-only: adds or removes one custom deck card. Titles are trimmed; blanks,
+ * duplicates (ignoring case) and cards beyond the limit are ignored.
+ */
+export function editCustomCards(
+  room: Room,
+  playerId: string,
+  edit: { add?: string; remove?: string },
+): RoomResult {
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player) return fail('NOT_IN_ROOM');
+  if (!player.isHost) return fail('NOT_HOST');
+  if (room.status !== 'lobby') return fail('ROOM_ALREADY_STARTED');
+
+  const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+  let cards = room.options.customCards ?? [];
+  const remove = edit.remove?.trim();
+  if (remove) cards = cards.filter((c) => !same(c, remove));
+  const add = edit.add?.trim();
+  if (add && cards.length < CUSTOM_CARDS_MAX && !cards.some((c) => same(c, add))) {
+    cards = [...cards, add];
+  }
+  return ok({ ...room, options: { ...room.options, customCards: cards } });
 }
 
 /** Starts swiping with the given cards. The caller fetches and shuffles them, so order is fixed here. */

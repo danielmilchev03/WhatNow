@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ROOM_CODE_ALPHABET, type Card, type Room } from '@whatnow/shared';
 import {
   castVote,
+  editCustomCards,
   computeAlmostMatches,
   computeMatches,
   computeProgress,
@@ -154,6 +155,37 @@ describe('setRoomLocation', () => {
   it('only lets the host change it, and only in the lobby', () => {
     expect(setRoomLocation(lobby(), 'p2', sofia)).toEqual({ ok: false, error: 'NOT_HOST' });
     expect(setRoomLocation(swiping(), 'p1', sofia)).toEqual({
+      ok: false,
+      error: 'ROOM_ALREADY_STARTED',
+    });
+  });
+});
+
+describe('editCustomCards', () => {
+  it('adds trimmed cards and ignores blanks and duplicates', () => {
+    let room = lobby();
+    for (const add of [' Pizza ', '   ', 'pizza', 'Walk']) {
+      room = unwrap(editCustomCards(room, 'p1', { add }));
+    }
+    expect(room.options.customCards).toEqual(['Pizza', 'Walk']);
+  });
+
+  it('removes a card by title, ignoring case', () => {
+    let room = unwrap(editCustomCards(lobby(), 'p1', { add: 'Pizza' }));
+    room = unwrap(editCustomCards(room, 'p1', { add: 'Walk' }));
+    room = unwrap(editCustomCards(room, 'p1', { remove: 'PIZZA' }));
+    expect(room.options.customCards).toEqual(['Walk']);
+  });
+
+  it('stops at the card limit', () => {
+    let room = lobby();
+    for (let i = 0; i < 55; i++) room = unwrap(editCustomCards(room, 'p1', { add: `Card ${i}` }));
+    expect(room.options.customCards).toHaveLength(50);
+  });
+
+  it('only lets the host change them, and only in the lobby', () => {
+    expect(editCustomCards(lobby(), 'p2', { add: 'A' })).toEqual({ ok: false, error: 'NOT_HOST' });
+    expect(editCustomCards(swiping(), 'p1', { add: 'A' })).toEqual({
       ok: false,
       error: 'ROOM_ALREADY_STARTED',
     });

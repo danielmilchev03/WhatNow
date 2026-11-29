@@ -1,4 +1,4 @@
-export type DeckId = 'movies' | 'tv' | 'activities' | 'places' | 'food';
+export type DeckId = 'movies' | 'tv' | 'activities' | 'places' | 'food' | 'custom';
 
 export const DECK_IDS = [
   'movies',
@@ -6,9 +6,10 @@ export const DECK_IDS = [
   'activities',
   'places',
   'food',
+  'custom',
 ] as const satisfies readonly DeckId[];
 
-export type CardSource = 'local' | 'tmdb' | 'osm' | 'foursquare' | 'google';
+export type CardSource = 'local' | 'tmdb' | 'osm' | 'foursquare' | 'google' | 'custom';
 
 export interface Card {
   id: string;
@@ -70,6 +71,8 @@ export interface DeckOptions {
   location?: GeoLocation;
   /** Places deck only: search for this one kind of place instead of the usual categories. */
   placeQuery?: PlaceQuery;
+  /** Custom deck only: the cards the host typed in the lobby. */
+  customCards?: string[];
   /** e.g. "BG" for watch providers. */
   region?: string;
   limit?: number;
