@@ -5,16 +5,12 @@ import express from 'express';
 import { DECK_IDS, type DeckId } from '@whatnow/shared';
 import { Server } from 'socket.io';
 import { CLIENT_DIST_DIR } from './paths';
-import { collectTags, createDefaultRegistry, type ProviderRegistry } from './providers';
-import { attachSocketHandlers, type TypedServer } from './socket';
+import { collectTags, createDefaultRegistry } from './providers';
+import { attachSocketHandlers, type SocketDeps, type TypedServer } from './socket';
 import { RoomStore } from './store';
 
-export interface AppDeps {
-  registry?: ProviderRegistry;
-  store?: RoomStore;
-  /** How long a disconnected player keeps their seat. */
-  disconnectGraceMs?: number;
-}
+/** Everything is optional; tests pass short timings or their own registry/store. */
+export type AppDeps = Partial<SocketDeps>;
 
 /**
  * HTTP + Socket.IO on one origin. In production Express also serves the built client,
@@ -61,6 +57,6 @@ export function createAppServer(deps: AppDeps = {}): { httpServer: HttpServer; i
 
   const httpServer = createServer(app);
   const io: TypedServer = new Server(httpServer);
-  attachSocketHandlers(io, { registry, store, disconnectGraceMs: deps.disconnectGraceMs });
+  attachSocketHandlers(io, { ...deps, registry, store });
   return { httpServer, io };
 }
