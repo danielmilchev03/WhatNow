@@ -47,6 +47,8 @@ export interface ClientToServerEvents {
   'room:leave': () => void;
   /** Host only, when the round is done: replays just the matches and almost matches. */
   'room:nextRound': () => void;
+  /** Host only, when the round is done: look for a place nearby for a matched card. */
+  'room:findPlace': (payload: { cardId: string }) => void;
 }
 
 export interface ServerToClientEvents {

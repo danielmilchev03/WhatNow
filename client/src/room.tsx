@@ -25,6 +25,8 @@ interface RoomContextValue {
   leaveRoom: () => void;
   /** Host only, once the round is done. */
   nextRound: () => void;
+  /** Host only, once the round is done: a places round for a matched card. */
+  findPlace: (cardId: string) => void;
 }
 
 const RoomContext = createContext<RoomContextValue | null>(null);
@@ -84,6 +86,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       startRoom: () => socket.emit('room:start'),
       vote: (cardId, like) => socket.emit('card:vote', { cardId, like }),
       nextRound: () => socket.emit('room:nextRound'),
+      findPlace: (cardId) => socket.emit('room:findPlace', { cardId }),
       dismissError: () => setError(null),
       dismissMatch: (cardId) => setLastMatch((current) => clearMatchIf(current, cardId)),
       leaveRoom: () => {

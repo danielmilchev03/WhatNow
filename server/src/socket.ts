@@ -19,11 +19,13 @@ import {
   setRoomTags,
   shuffle,
   startNextRound,
+  startPlaceFollowUp,
   startRoom,
   toPublicRoom,
 } from './rooms';
 import {
   createRoomSchema,
+  findPlaceSchema,
   joinRoomSchema,
   rejoinSchema,
   roomOptionsSchema,
@@ -243,7 +245,7 @@ export function attachSocketHandlers(
         if (!result.ok) return sendError(socket, result.error);
         room = result.value;
         // Warm the cache while the host invites people: some sources (Overpass) are slow.
-        if (location) registry.getCards(room.deckId, { location }).catch(() => undefined);
+        if (location) registry.getCards(room.deckId, room.options).catch(() => undefined);
       }
       store.set(room);
       broadcastRoom(room.code);
@@ -277,6 +279,17 @@ export function attachSocketHandlers(
     });
 
     on('room:leave', null, () => removePlayer(socket));
+
+    on('room:findPlace', findPlaceSchema, ({ cardId }) => {
+      const ctx = currentRoom();
+      if (!ctx) return;
+      const result = startPlaceFollowUp(ctx.room, ctx.playerId, cardId);
+      if (!result.ok) return sendError(socket, result.error);
+      store.set(result.value);
+      broadcastRoom(ctx.room.code);
+      const { location } = result.value.options;
+      if (location) registry.getCards('places', result.value.options).catch(() => undefined);
+    });
 
     on('room:nextRound', null, () => {
       const ctx = currentRoom();

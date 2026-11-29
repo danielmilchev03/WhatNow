@@ -39,10 +39,21 @@ export interface GeoLocation {
 /** Decks that need a location before they can start. */
 export const LOCATION_DECKS: readonly DeckId[] = ['places'];
 
+/** A follow-up search for one kind of place, e.g. bowling after matching "Bowling". */
+export interface PlaceQuery {
+  /** An OpenStreetMap tag, `key=value`, e.g. "leisure=bowling_alley". */
+  tag: string;
+  /** Shown in the lobby, e.g. "Bowling". */
+  label: string;
+  emoji?: string;
+}
+
 export interface DeckOptions {
   /** Filter by genre/category: a card is kept if it has at least one of these tags. */
   tags?: string[];
   location?: GeoLocation;
+  /** Places deck only: search for this one kind of place instead of the usual categories. */
+  placeQuery?: PlaceQuery;
   /** e.g. "BG" for watch providers. */
   region?: string;
   limit?: number;
@@ -147,6 +158,7 @@ export const ERROR_CODES = [
   'NOTHING_TO_NARROW',
   'LOCATION_REQUIRED',
   'PROVIDER_FAILED',
+  'NO_PLACE_FOR_CARD',
   'INTERNAL',
 ] as const;
 

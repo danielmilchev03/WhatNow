@@ -39,25 +39,35 @@ export function boundingBox({
   return [lat - dLat, lon - dLon, lat + dLat, lon + dLon];
 }
 
+function overpassQuery(location: GeoLocation, selectors: string[]): string {
+  const bbox = boundingBox(location)
+    .map((n) => n.toFixed(6))
+    .join(',');
+  return `[out:json][timeout:25][bbox:${bbox}];\n(\n${selectors.join('\n')}\n);\nout center tags;`;
+}
+
 /**
  * Overpass QL for named places of the given categories. A bounding box with one regex per
  * OSM key is much cheaper for the public instance than one `around` filter per category;
  * the exact radius is applied afterwards.
  */
 export function buildOverpassQuery(location: GeoLocation, categories: PlaceCategory[]): string {
-  const bbox = boundingBox(location)
-    .map((n) => n.toFixed(6))
-    .join(',');
   const valuesByKey = new Map<string, string[]>();
   for (const c of categories) {
     for (const [k, v] of PLACE_CATEGORIES[c].osm) {
       valuesByKey.set(k, [...(valuesByKey.get(k) ?? []), v]);
     }
   }
-  const selectors = [...valuesByKey].map(
-    ([k, values]) => `  nw["${k}"~"^(${values.join('|')})$"]["name"];`,
+  return overpassQuery(
+    location,
+    [...valuesByKey].map(([k, values]) => `  nw["${k}"~"^(${values.join('|')})$"]["name"];`),
   );
-  return `[out:json][timeout:25][bbox:${bbox}];\n(\n${selectors.join('\n')}\n);\nout center tags;`;
+}
+
+/** Overpass QL for named places with one `key=value` tag, e.g. "leisure=bowling_alley". */
+export function buildTagQuery(location: GeoLocation, tag: string): string {
+  const [key, value] = tag.split('=');
+  return overpassQuery(location, [`  nw["${key}"="${value}"]["name"];`]);
 }
 
 /** Great-circle distance in meters (haversine). */
@@ -99,17 +109,31 @@ function cuisines(tags: Record<string, string>): string[] {
     .map((c) => c[0]!.toUpperCase() + c.slice(1));
 }
 
-/** Turns an Overpass element into a card, or undefined if it has no name or position. */
-export function toPlaceCard(element: OverpassElement, origin: GeoLocation): Card | undefined {
+/** How a place is labelled on its card when it isn't one of the standard categories. */
+export interface PlaceKind {
+  tag: string;
+  label: string;
+  emoji: string;
+}
+
+/**
+ * Turns an Overpass element into a card, or undefined if it has no name or position.
+ * `kind` labels places from a follow-up search (e.g. bowling alleys).
+ */
+export function toPlaceCard(
+  element: OverpassElement,
+  origin: GeoLocation,
+  kind?: PlaceKind,
+): Card | undefined {
   const { tags } = element;
   const position =
     element.lat !== undefined && element.lon !== undefined
       ? { lat: element.lat, lon: element.lon }
       : element.center;
   const category = categoryOf(tags);
-  if (!tags.name || !position || !category) return undefined;
-
-  const { emoji, label } = PLACE_CATEGORIES[category];
+  const { tag, emoji, label } =
+    kind ?? (category && { tag: category, ...PLACE_CATEGORIES[category] }) ?? {};
+  if (!tags.name || !position || !tag || !emoji || !label) return undefined;
   const cuisine = cuisines(tags);
   const meta: Record<string, string | number> = {
     distanceMeters: Math.round(distanceMeters(origin, position)),
@@ -124,7 +148,7 @@ export function toPlaceCard(element: OverpassElement, origin: GeoLocation): Card
     title: tags.name,
     subtitle: [label, ...cuisine.slice(0, 2)].join(' · '),
     emoji,
-    tags: [category, ...cuisine.map((c) => c.toLowerCase().replace(/\s+/g, '-'))],
+    tags: [tag, ...cuisine.map((c) => c.toLowerCase().replace(/\s+/g, '-'))],
     link: tags.website ?? `https://www.openstreetmap.org/${element.type}/${element.id}`,
     meta,
     source: 'osm',
@@ -163,27 +187,43 @@ export class OverpassPlacesProvider implements CardProvider {
   async getCards(options: DeckOptions): Promise<Card[]> {
     const location = options.location;
     if (!location) throw new Error('The places deck needs a location');
+    const areaKey = `${location.lat.toFixed(3)},${location.lon.toFixed(3)},${location.radiusMeters}`;
+
+    const query = options.placeQuery;
+    if (query) {
+      const kind = { tag: query.tag, label: query.label, emoji: query.emoji ?? '📍' };
+      const cards = await this.cache.getOrLoad(`${areaKey},${query.tag}`, () =>
+        this.fetchPlaces(location, buildTagQuery(location, query.tag), kind),
+      );
+      return cards.slice(0, options.limit ?? MAX_PLACES);
+    }
+
     const requested = (options.tags ?? []).filter((t): t is PlaceCategory => t in PLACE_CATEGORIES);
     if (options.tags?.length && requested.length === 0) return [];
 
     // Every category is fetched once per area and filtered here, so changing the category
     // filter never costs another request. Rounded to ~100 m so nearby hosts share the cache.
-    const key = `${location.lat.toFixed(3)},${location.lon.toFixed(3)},${location.radiusMeters}`;
-    const all = await this.cache.getOrLoad(key, () => this.fetchPlaces(location));
+    const all = await this.cache.getOrLoad(areaKey, () =>
+      this.fetchPlaces(location, buildOverpassQuery(location, CATEGORY_IDS)),
+    );
     const cards = (
       requested.length ? all.filter((c) => requested.some((cat) => c.tags.includes(cat))) : all
     ).slice(0, MAX_PLACES);
     return options.limit !== undefined ? cards.slice(0, options.limit) : cards;
   }
 
-  private async fetchPlaces(location: GeoLocation): Promise<Card[]> {
+  private async fetchPlaces(
+    location: GeoLocation,
+    query: string,
+    kind?: PlaceKind,
+  ): Promise<Card[]> {
     const res = await this.fetchFn(this.options.url, {
       method: 'POST',
       headers: {
         'content-type': 'application/x-www-form-urlencoded',
         'user-agent': this.options.userAgent,
       },
-      body: new URLSearchParams({ data: buildOverpassQuery(location, CATEGORY_IDS) }).toString(),
+      body: new URLSearchParams({ data: query }).toString(),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`Overpass responded ${res.status}`);
@@ -191,7 +231,7 @@ export class OverpassPlacesProvider implements CardProvider {
 
     const seen = new Set<string>();
     return elements
-      .flatMap((el) => toPlaceCard(el, location) ?? [])
+      .flatMap((el) => toPlaceCard(el, location, kind) ?? [])
       .filter((card) => Number(card.meta?.distanceMeters) <= location.radiusMeters)
       .filter((card) => !seen.has(card.id) && seen.add(card.id))
       .sort((a, b) => Number(a.meta?.distanceMeters) - Number(b.meta?.distanceMeters));

@@ -16,6 +16,7 @@ import {
   nextRoundCards,
   shuffle,
   startNextRound,
+  startPlaceFollowUp,
   startRoom,
   toPublicRoom,
   type RoomResult,
@@ -411,6 +412,60 @@ describe('next round', () => {
 
   it('starts new rooms in round 1', () => {
     expect(lobby().round).toBe(1);
+  });
+});
+
+describe('startPlaceFollowUp', () => {
+  const bowling: Card = {
+    ...card('bowl'),
+    title: 'Bowling',
+    emoji: '🎳',
+    meta: { placeQuery: 'leisure=bowling_alley' },
+  };
+
+  /** Both players like bowling (a match) and nope everything else. */
+  function doneWithBowling(): Room {
+    let room = unwrap(startRoom(lobby(), 'p1', [bowling, card('a')]));
+    for (const p of ['p1', 'p2']) {
+      room = vote(room, p, 'bowl', true);
+      room = vote(room, p, 'a', false);
+    }
+    return room;
+  }
+
+  it('turns the room into a places lobby for that kind of place', () => {
+    const next = unwrap(startPlaceFollowUp(doneWithBowling(), 'p1', 'bowl'));
+    expect(next).toMatchObject({
+      deckId: 'places',
+      status: 'lobby',
+      cards: [],
+      votes: {},
+      matches: [],
+      round: 1,
+      options: { placeQuery: { tag: 'leisure=bowling_alley', label: 'Bowling', emoji: '🎳' } },
+    });
+    expect(next.players).toHaveLength(2);
+  });
+
+  it('keeps a location from an earlier places round', () => {
+    const location = { lat: 42.7, lon: 23.3, radiusMeters: 1000 };
+    const room = { ...doneWithBowling(), options: { location } };
+    expect(unwrap(startPlaceFollowUp(room, 'p1', 'bowl')).options.location).toEqual(location);
+  });
+
+  it('needs a finished round, the host, and a matched card with a place query', () => {
+    const room = doneWithBowling();
+    expect(startPlaceFollowUp(room, 'p2', 'bowl')).toEqual({ ok: false, error: 'NOT_HOST' });
+    expect(startPlaceFollowUp(room, 'p1', 'a')).toEqual({ ok: false, error: 'NO_PLACE_FOR_CARD' });
+    expect(startPlaceFollowUp(swiping(), 'p1', 'a')).toEqual({
+      ok: false,
+      error: 'ROUND_NOT_FINISHED',
+    });
+    const odd = { ...room, cards: [{ ...bowling, meta: { placeQuery: 'x"];out;' } }] };
+    expect(startPlaceFollowUp(odd, 'p1', 'bowl')).toEqual({
+      ok: false,
+      error: 'NO_PLACE_FOR_CARD',
+    });
   });
 });
 
