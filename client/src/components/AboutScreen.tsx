@@ -16,8 +16,10 @@ export function AboutScreen({ onClose }: { onClose: () => void }) {
             href="https://www.themoviedb.org/"
             target="_blank"
             rel="noreferrer"
-            className="font-semibold text-[#01b4e4]"
+            className="flex flex-col gap-2 font-semibold text-[#01b4e4]"
           >
+            {/* TMDB's official logo, unmodified, from themoviedb.org/about/logos-attribution. */}
+            <img src="/tmdb-logo.svg" alt="" className="h-4 w-auto self-start" />
             {t('about.tmdbName')}
           </a>
           <p>{t('about.tmdbNotice')}</p>
