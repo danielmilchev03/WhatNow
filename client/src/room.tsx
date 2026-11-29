@@ -21,6 +21,8 @@ interface RoomContextValue {
   /** Dismisses the overlay for `cardId` only; a newer match stays up. */
   dismissMatch: (cardId: string) => void;
   leaveRoom: () => void;
+  /** Host only, once the round is done. */
+  nextRound: () => void;
 }
 
 const RoomContext = createContext<RoomContextValue | null>(null);
@@ -78,6 +80,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       setTags: (tags) => socket.emit('room:options', { tags }),
       startRoom: () => socket.emit('room:start'),
       vote: (cardId, like) => socket.emit('card:vote', { cardId, like }),
+      nextRound: () => socket.emit('room:nextRound'),
       dismissError: () => setError(null),
       dismissMatch: (cardId) => setLastMatch((current) => clearMatchIf(current, cardId)),
       leaveRoom: () => {
