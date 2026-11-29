@@ -97,5 +97,9 @@
     "button": "Share the result",
     "copied": "Copied!",
     "copyFailed": "Couldn't copy automatically. Copy this text:"
+  },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
   }
 }

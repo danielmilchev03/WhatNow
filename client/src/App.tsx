@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { MatchOverlay } from './components/MatchOverlay';
+import { ThemeToggle } from './components/ThemeToggle';
 import { useRoom } from './room';
 import { HomeScreen } from './screens/HomeScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
@@ -23,7 +24,7 @@ function ErrorBanner() {
   return (
     <div
       role="alert"
-      className="mb-4 flex items-center gap-2 rounded-lg bg-red-100 p-3 text-red-800"
+      className="mb-4 flex items-center gap-2 rounded-lg bg-red-100 dark:bg-red-950 p-3 text-red-800 dark:text-red-200"
     >
       <span className="flex-1">{t(`errors.${error}`)}</span>
       <button type="button" onClick={dismissError} aria-label={t('common.dismiss')}>
@@ -44,7 +45,10 @@ export function App() {
   const { t } = useTranslation();
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col p-4">
-      <header className="mb-4 text-center text-2xl font-bold">{t('app.name')}</header>
+      <header className="mb-4 grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
+        <h1 className="col-start-2 text-center text-2xl font-bold">{t('app.name')}</h1>
+        <ThemeToggle />
+      </header>
       <ErrorBanner />
       <MatchLayer />
       <main className="flex-1">

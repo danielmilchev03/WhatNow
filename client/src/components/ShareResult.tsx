@@ -44,18 +44,18 @@ export function ShareResult({ picks }: { picks: Card[] }) {
       <button
         type="button"
         onClick={() => void share()}
-        className="rounded-lg border-2 border-rose-600 p-3 font-semibold text-rose-600"
+        className="rounded-lg border-2 border-rose-600 p-3 font-semibold text-rose-600 dark:text-rose-400"
       >
         {copied ? t('share.copied') : t('share.button')}
       </button>
       {failed && (
-        <label className="flex flex-col gap-1 text-sm text-gray-600">
+        <label className="flex flex-col gap-1 text-sm text-gray-600 dark:text-gray-300">
           {t('share.copyFailed')}
           <textarea
             readOnly
             value={text}
             onFocus={(e) => e.currentTarget.select()}
-            className="rounded-lg border p-2 text-gray-900"
+            className="rounded-lg border p-2 text-gray-900 dark:text-gray-100"
           />
         </label>
       )}

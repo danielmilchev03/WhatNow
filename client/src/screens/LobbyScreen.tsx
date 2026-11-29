@@ -12,9 +12,9 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="text-center">
-        <p className="text-sm text-gray-500">{t('lobby.codeLabel')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('lobby.codeLabel')}</p>
         <p className="font-mono text-5xl font-bold tracking-widest">{room.code}</p>
-        <p className="mt-1 text-sm text-gray-500">{t(`decks.${room.deckId}`)}</p>
+        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{t(`decks.${room.deckId}`)}</p>
       </div>
 
       <InviteShare code={room.code} />
@@ -23,7 +23,7 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
         <h2 className="mb-2 font-semibold">{t('lobby.players', { count: room.players.length })}</h2>
         <ul className="flex flex-col gap-1">
           {room.players.map((player) => (
-            <li key={player.id} className="rounded-lg bg-gray-100 p-2">
+            <li key={player.id} className="rounded-lg bg-gray-100 dark:bg-gray-800 p-2">
               {player.name}
               {player.isHost && ` · ${t('lobby.host')}`}
               {player.id === room.selfId && ` · ${t('lobby.you')}`}
@@ -48,10 +48,14 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
           {t('lobby.startButton')}
         </button>
       ) : (
-        <p className="text-center text-gray-500">{t('lobby.waitingForHost')}</p>
+        <p className="text-center text-gray-500 dark:text-gray-400">{t('lobby.waitingForHost')}</p>
       )}
 
-      <button type="button" onClick={leaveRoom} className="text-sm text-gray-500 underline">
+      <button
+        type="button"
+        onClick={leaveRoom}
+        className="text-sm text-gray-500 dark:text-gray-400 underline"
+      >
         {t('common.leave')}
       </button>
     </div>

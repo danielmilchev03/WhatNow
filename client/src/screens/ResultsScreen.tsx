@@ -25,11 +25,15 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
     <div className="flex flex-col gap-4">
       <h2 className="text-center text-xl font-semibold">{t('results.title')}</h2>
       {room.round > 1 && (
-        <p className="-mt-3 text-center text-sm text-gray-500">
+        <p className="-mt-3 text-center text-sm text-gray-500 dark:text-gray-400">
           {t('results.roundLabel', { round: room.round })}
         </p>
       )}
-      {!done && <p className="text-center text-gray-500">{t('results.waitingForOthers')}</p>}
+      {!done && (
+        <p className="text-center text-gray-500 dark:text-gray-400">
+          {t('results.waitingForOthers')}
+        </p>
+      )}
 
       {winner && (
         <section className="flex flex-col items-center gap-2 rounded-2xl bg-rose-600 p-6 text-white">
@@ -40,15 +44,20 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
       )}
 
       {winner ? null : matches.length === 0 ? (
-        <p className="text-center text-gray-500">{t('results.noMatches')}</p>
+        <p className="text-center text-gray-500 dark:text-gray-400">{t('results.noMatches')}</p>
       ) : (
         <ul className="flex flex-col gap-2">
           {matches.map((card) => (
-            <li key={card.id} className="flex items-center gap-3 rounded-lg bg-rose-50 p-3">
+            <li
+              key={card.id}
+              className="flex items-center gap-3 rounded-lg bg-rose-50 dark:bg-rose-950 p-3"
+            >
               <span className="text-3xl">{card.emoji}</span>
               <div>
                 <p className="font-semibold">{card.title}</p>
-                {card.subtitle && <p className="text-sm text-gray-500">{card.subtitle}</p>}
+                {card.subtitle && (
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{card.subtitle}</p>
+                )}
               </div>
             </li>
           ))}
@@ -60,11 +69,14 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
           <h3 className="text-lg font-semibold">{t('results.almostTitle')}</h3>
           <ul className="flex flex-col gap-2">
             {almost.map(({ card, likes }) => (
-              <li key={card.id} className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
+              <li
+                key={card.id}
+                className="flex items-center gap-3 rounded-lg bg-gray-50 dark:bg-gray-900 p-3"
+              >
                 <span className="text-3xl">{card.emoji}</span>
                 <div>
                   <p className="font-semibold">{card.title}</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
                     {t('results.almostLikes', { likes, total: room.players.length })}
                   </p>
                 </div>
@@ -87,12 +99,14 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
               >
                 {t('results.nextRound')}
               </button>
-              <p className="text-center text-sm text-gray-500">
+              <p className="text-center text-sm text-gray-500 dark:text-gray-400">
                 {t('results.nextRoundHint', { count: candidates.length })}
               </p>
             </>
           ) : (
-            <p className="text-center text-sm text-gray-500">{t('results.waitingForHost')}</p>
+            <p className="text-center text-sm text-gray-500 dark:text-gray-400">
+              {t('results.waitingForHost')}
+            </p>
           )}
         </div>
       )}

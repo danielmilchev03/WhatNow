@@ -102,7 +102,7 @@ export function HomeScreen() {
         <button
           type="submit"
           disabled={!trimmedName || code.trim().length !== ROOM_CODE_LENGTH}
-          className="rounded-lg border-2 border-rose-600 p-3 font-semibold text-rose-600 disabled:opacity-50"
+          className="rounded-lg border-2 border-rose-600 p-3 font-semibold text-rose-600 dark:text-rose-400 disabled:opacity-50"
         >
           {t('home.joinButton')}
         </button>

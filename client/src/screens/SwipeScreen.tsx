@@ -32,13 +32,13 @@ export function SwipeScreen({ room }: { room: PublicRoom }) {
 
   return (
     <div className="flex flex-col gap-4 overflow-x-hidden">
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-gray-500 dark:text-gray-400">
         {t('swipe.progress', { current: index + 1, total: room.cards.length })}
       </p>
       {others.length > 0 && (
         <ul
           aria-label={t('swipe.othersProgress')}
-          className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-gray-500"
+          className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400"
         >
           {others.map((p) => (
             <li key={p.id} className="max-w-full truncate">
@@ -59,7 +59,7 @@ export function SwipeScreen({ room }: { room: PublicRoom }) {
           type="button"
           onClick={() => voteOnce(false)}
           disabled={pending}
-          className="rounded-full bg-gray-200 p-4 text-3xl disabled:opacity-50"
+          className="rounded-full bg-gray-200 dark:bg-gray-700 p-4 text-3xl disabled:opacity-50"
           aria-label={t('swipe.nope')}
         >
           👎
