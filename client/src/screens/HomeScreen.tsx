@@ -6,6 +6,7 @@ import {
   type DeckId,
   type DeckInfo,
 } from '@whatnow/shared';
+import { pickDeck } from '../decks';
 import { inviteCodeFromPath } from '../invite';
 import { useRoom } from '../room';
 
@@ -21,7 +22,10 @@ export function HomeScreen() {
   useEffect(() => {
     fetch('/api/decks')
       .then((res) => res.json() as Promise<DeckInfo[]>)
-      .then(setDecks)
+      .then((list) => {
+        setDecks(list);
+        setDeckId((current) => pickDeck(list, current));
+      })
       .catch(() => setDecks([]));
   }, []);
 
@@ -65,7 +69,10 @@ export function HomeScreen() {
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 font-medium">{t('home.deckLabel')}</legend>
           {decks.map((deck) => (
-            <label key={deck.id} className="flex items-center gap-2">
+            <label
+              key={deck.id}
+              className={`flex items-start gap-2 ${deck.available ? '' : 'opacity-50'}`}
+            >
               <input
                 type="radio"
                 name="deck"
@@ -73,8 +80,16 @@ export function HomeScreen() {
                 checked={deckId === deck.id}
                 disabled={!deck.available}
                 onChange={() => setDeckId(deck.id)}
+                className="mt-1"
               />
-              {t(`decks.${deck.id}`)}
+              <span className="flex flex-col">
+                {t(`decks.${deck.id}`)}
+                {!deck.available && (
+                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                    {t(`home.deckUnavailable.${deck.reason ?? 'NO_PROVIDER'}`)}
+                  </span>
+                )}
+              </span>
             </label>
           ))}
         </fieldset>

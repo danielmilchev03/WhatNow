@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DECK_IDS, ERROR_CODES } from '@whatnow/shared';
+import { DECK_IDS, DECK_UNAVAILABLE_REASONS, ERROR_CODES } from '@whatnow/shared';
 import en from './en.json';
 
 const SRC_DIR = join(import.meta.dirname, '..');
@@ -46,5 +46,11 @@ describe('en.json', () => {
 
   it('has a name for every deck', () => {
     expect(DECK_IDS.filter((id) => !hasKey(`decks.${id}`))).toEqual([]);
+  });
+
+  it('explains every reason a deck can be unavailable', () => {
+    for (const reason of DECK_UNAVAILABLE_REASONS) {
+      expect(hasKey(`home.deckUnavailable.${reason}`), reason).toBe(true);
+    }
   });
 });
