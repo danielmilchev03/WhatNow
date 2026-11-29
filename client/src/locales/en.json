@@ -22,7 +22,11 @@
     "joinTitle": "Join a friend",
     "codeLabel": "Room code",
     "codePlaceholder": "CODE",
-    "joinButton": "Join with code"
+    "joinButton": "Join with code",
+    "deckUnavailable": {
+      "MISSING_API_KEY": "Not available: this deck needs an API key on the server.",
+      "NO_PROVIDER": "Not available right now."
+    }
   },
   "lobby": {
     "codeLabel": "Room code",

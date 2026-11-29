@@ -20,7 +20,11 @@ export class ProviderRegistry {
   }
 
   list(): DeckInfo[] {
-    return [...this.providers.keys()].map((id) => ({ id, available: this.get(id) !== undefined }));
+    return [...this.providers.entries()].map(([id, providers]): DeckInfo => {
+      if (this.get(id)) return { id, available: true };
+      // Report the reason of the most preferred provider, e.g. the API whose key is missing.
+      return { id, available: false, reason: providers[0]?.unavailableReason?.() ?? 'NO_PROVIDER' };
+    });
   }
 
   /** Cards from the first available provider that doesn't fail. Throws if none is available. */

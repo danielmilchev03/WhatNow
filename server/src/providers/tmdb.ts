@@ -1,5 +1,11 @@
 import { z, type ZodType } from 'zod';
-import type { Card, CardProvider, DeckId, DeckOptions } from '@whatnow/shared';
+import type {
+  Card,
+  CardProvider,
+  DeckId,
+  DeckOptions,
+  DeckUnavailableReason,
+} from '@whatnow/shared';
 import { TtlCache } from '../cache';
 
 export type FetchFn = (url: string, init?: RequestInit) => Promise<Response>;
@@ -147,6 +153,10 @@ export class TmdbDiscoverProvider implements CardProvider {
 
   isAvailable(): boolean {
     return this.client.hasKey;
+  }
+
+  unavailableReason(): DeckUnavailableReason {
+    return 'MISSING_API_KEY';
   }
 
   async getTags(): Promise<string[]> {

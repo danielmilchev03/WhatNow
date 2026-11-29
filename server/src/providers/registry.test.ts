@@ -46,13 +46,21 @@ describe('ProviderRegistry', () => {
     expect(await new ProviderRegistry().register(provider()).getTags('movies')).toEqual(['drama']);
   });
 
-  it('lists decks with their availability', () => {
+  it('lists decks with their availability and the reason when unavailable', () => {
     const registry = new ProviderRegistry()
       .register(provider())
-      .register(provider({ deckId: 'places', isAvailable: () => false }));
+      .register(provider({ deckId: 'places', isAvailable: () => false }))
+      .register(
+        provider({
+          deckId: 'tv',
+          isAvailable: () => false,
+          unavailableReason: () => 'MISSING_API_KEY',
+        }),
+      );
     expect(registry.list()).toEqual([
       { id: 'movies', available: true },
-      { id: 'places', available: false },
+      { id: 'places', available: false, reason: 'NO_PROVIDER' },
+      { id: 'tv', available: false, reason: 'MISSING_API_KEY' },
     ]);
   });
 });

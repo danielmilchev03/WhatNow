@@ -44,12 +44,19 @@ export interface CardProvider {
   getCards(options: DeckOptions): Promise<Card[]>;
   /** Tags the lobby can filter by. Without it, tags are collected from `getCards({})`. */
   getTags?(): Promise<string[]>;
+  /** Why `isAvailable()` is false, shown on the home screen. */
+  unavailableReason?(): DeckUnavailableReason;
 }
+
+export const DECK_UNAVAILABLE_REASONS = ['MISSING_API_KEY', 'NO_PROVIDER'] as const;
+export type DeckUnavailableReason = (typeof DECK_UNAVAILABLE_REASONS)[number];
 
 /** What the home screen needs to know about a deck. */
 export interface DeckInfo {
   id: DeckId;
   available: boolean;
+  /** Set when `available` is false. */
+  reason?: DeckUnavailableReason;
 }
 
 export interface Player {
