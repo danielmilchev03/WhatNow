@@ -57,10 +57,16 @@ export function createRoom(params: {
   deckId: DeckId;
   options?: DeckOptions;
   host: { id: string; name: string };
+  /** Decks for a combo night; the room starts with the first one. */
+  combo?: readonly DeckId[];
 }): Room {
+  const combo = params.combo?.length
+    ? { combo: { decks: [...params.combo], step: 0, picks: [] } }
+    : {};
   return {
+    ...combo,
     code: params.code,
-    deckId: params.deckId,
+    deckId: params.combo?.[0] ?? params.deckId,
     options: params.options ?? {},
     players: [{ id: params.host.id, name: params.host.name, isHost: true }],
     status: 'lobby',
@@ -264,6 +270,50 @@ export function startPlaceFollowUp(room: Room, playerId: string, cardId: string)
   });
 }
 
+/**
+ * Combo night, host-only, once a step is done: keeps the chosen card (a match or an almost
+ * match). Returns the deck to play next, or `null` when that was the last step and the
+ * plan for tonight is complete.
+ */
+export function pickComboCard(
+  room: Room,
+  playerId: string,
+  cardId: string,
+): RoomResult<{ room: Room; nextDeck: DeckId | null }> {
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player) return fail('NOT_IN_ROOM');
+  if (!player.isHost) return fail('NOT_HOST');
+  if (!room.combo || room.combo.step >= room.combo.decks.length) return fail('NOT_A_COMBO');
+  if (room.status !== 'done') return fail('ROUND_NOT_FINISHED');
+  const card = room.cards.find((c) => c.id === cardId);
+  if (!card || !nextRoundCards(room).some((c) => c.id === cardId)) return fail('UNKNOWN_CARD');
+
+  const step = room.combo.step + 1;
+  const combo = {
+    ...room.combo,
+    step,
+    picks: [...room.combo.picks, { deckId: room.deckId, card }],
+  };
+  return ok({ room: { ...room, combo }, nextDeck: combo.decks[step] ?? null });
+}
+
+/** Combo night: starts the next deck with freshly loaded cards, for the same players. */
+export function startComboStep(room: Room, deckId: DeckId, cards: Card[]): RoomResult {
+  if (!room.combo) return fail('NOT_A_COMBO');
+  if (cards.length === 0) return fail('NO_CARDS');
+  return ok({
+    ...room,
+    deckId,
+    // Tag filters belong to one deck, so they don't carry over.
+    options: {},
+    status: 'swiping',
+    cards,
+    votes: {},
+    matches: [],
+    round: 1,
+  });
+}
+
 /** How many current cards each player has voted on, in `players` order. Counts only, never votes. */
 export function computeProgress(room: Room): PlayerProgress[] {
   return room.players.map((p) => ({
@@ -291,6 +341,7 @@ export function toPublicRoom(room: Room, playerId: string): PublicRoom {
     cards: room.cards,
     matches: room.matches,
     round: room.round,
+    ...(room.combo ? { combo: room.combo } : {}),
     almostMatches: room.status === 'done' ? computeAlmostMatches(room) : [],
     progress: computeProgress(room),
     selfId: playerId,

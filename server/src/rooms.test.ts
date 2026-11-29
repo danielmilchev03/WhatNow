@@ -11,10 +11,12 @@ import {
   joinRoom,
   leaveRoom,
   normalizeRoomCode,
+  pickComboCard,
   setRoomLocation,
   setRoomTags,
   nextRoundCards,
   shuffle,
+  startComboStep,
   startNextRound,
   startPlaceFollowUp,
   startRoom,
@@ -465,6 +467,91 @@ describe('startPlaceFollowUp', () => {
     expect(startPlaceFollowUp(odd, 'p1', 'bowl')).toEqual({
       ok: false,
       error: 'NO_PLACE_FOR_CARD',
+    });
+  });
+});
+
+describe('combo night', () => {
+  const DECKS = ['activities', 'food', 'movies'] as const;
+
+  function comboLobby(): Room {
+    const room = createRoom({
+      code: 'ABCD',
+      deckId: 'movies',
+      host: { id: 'p1', name: 'Ana' },
+      combo: DECKS,
+    });
+    return unwrap(joinRoom(room, { id: 'p2', name: 'Ivan' }));
+  }
+
+  /** Both players like `a`, nobody likes `b` or `c`. */
+  function finishStep(room: Room): Room {
+    let next = room;
+    for (const p of ['p1', 'p2']) {
+      for (const id of ['a', 'b', 'c']) next = vote(next, p, id, id === 'a');
+    }
+    expect(next.status).toBe('done');
+    return next;
+  }
+
+  it('starts with the first combo deck', () => {
+    const room = comboLobby();
+    expect(room.deckId).toBe('activities');
+    expect(room.combo).toEqual({ decks: [...DECKS], step: 0, picks: [] });
+  });
+
+  it('records the pick and names the next deck', () => {
+    const done = finishStep(unwrap(startRoom(comboLobby(), 'p1', CARDS)));
+    const { room, nextDeck } = unwrap(pickComboCard(done, 'p1', 'a'));
+    expect(nextDeck).toBe('food');
+    expect(room.combo).toMatchObject({
+      step: 1,
+      picks: [{ deckId: 'activities', card: CARDS[0] }],
+    });
+  });
+
+  it('starts the next step with fresh cards and no carried-over filters', () => {
+    const done = finishStep(unwrap(startRoom(comboLobby(), 'p1', CARDS)));
+    const picked = {
+      ...unwrap(pickComboCard(done, 'p1', 'a')).room,
+      options: { tags: ['indoor'] },
+    };
+    const food = [card('pizza'), card('sushi')];
+    const next = unwrap(startComboStep(picked, 'food', food));
+    expect(next).toMatchObject({
+      deckId: 'food',
+      status: 'swiping',
+      votes: {},
+      matches: [],
+      options: {},
+    });
+    expect(next.cards).toEqual(food);
+    expect(next.players).toHaveLength(2);
+  });
+
+  it('completes the plan after the last deck', () => {
+    let room = unwrap(startRoom(comboLobby(), 'p1', CARDS));
+    for (const expected of ['food', 'movies', null]) {
+      const { room: picked, nextDeck } = unwrap(pickComboCard(finishStep(room), 'p1', 'a'));
+      expect(nextDeck).toBe(expected);
+      room = nextDeck ? unwrap(startComboStep(picked, nextDeck, CARDS)) : picked;
+    }
+    expect(room.combo!.picks.map((p) => p.deckId)).toEqual([...DECKS]);
+    expect(pickComboCard(room, 'p1', 'a')).toEqual({ ok: false, error: 'NOT_A_COMBO' });
+  });
+
+  it('only accepts a matched or almost matched card, from the host, once the step is done', () => {
+    const swipingCombo = unwrap(startRoom(comboLobby(), 'p1', CARDS));
+    const done = finishStep(swipingCombo);
+    expect(pickComboCard(done, 'p1', 'b')).toEqual({ ok: false, error: 'UNKNOWN_CARD' });
+    expect(pickComboCard(done, 'p2', 'a')).toEqual({ ok: false, error: 'NOT_HOST' });
+    expect(pickComboCard(swipingCombo, 'p1', 'a')).toEqual({
+      ok: false,
+      error: 'ROUND_NOT_FINISHED',
+    });
+    expect(pickComboCard(finishStep(swiping()), 'p1', 'a')).toEqual({
+      ok: false,
+      error: 'NOT_A_COMBO',
     });
   });
 });

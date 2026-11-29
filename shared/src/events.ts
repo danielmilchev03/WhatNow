@@ -4,6 +4,8 @@ export interface CreateRoomPayload {
   deckId: DeckId;
   name: string;
   options?: DeckOptions;
+  /** Play `COMBO_DECKS` in sequence instead of a single deck (`deckId` is ignored). */
+  combo?: boolean;
 }
 
 export interface JoinRoomPayload {
@@ -47,6 +49,8 @@ export interface ClientToServerEvents {
   'room:leave': () => void;
   /** Host only, when the round is done: replays just the matches and almost matches. */
   'room:nextRound': () => void;
+  /** Host only, combo night, when the step is done: keep this card and go to the next deck. */
+  'room:comboPick': (payload: { cardId: string }) => void;
   /** Host only, when the round is done: look for a place nearby for a matched card. */
   'room:findPlace': (payload: { cardId: string }) => void;
 }
