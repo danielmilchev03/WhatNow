@@ -50,14 +50,26 @@ export interface SocketDeps {
   store: RoomStore;
   /** How long a disconnected player keeps their seat before being removed. Default 60 s. */
   disconnectGraceMs?: number;
+  /** Rooms with no activity for this long are removed. Default 2 h. */
+  idleRoomMs?: number;
+  /** How often to look for idle rooms. Default 5 min. */
+  sweepIntervalMs?: number;
 }
 
 const DEFAULT_DISCONNECT_GRACE_MS = 60_000;
+const DEFAULT_IDLE_ROOM_MS = 2 * 60 * 60 * 1000;
+const DEFAULT_SWEEP_INTERVAL_MS = 5 * 60 * 1000;
 
 /** Thin glue between Socket.IO and the pure room logic in rooms.ts. */
 export function attachSocketHandlers(
   io: TypedServer,
-  { registry, store, disconnectGraceMs = DEFAULT_DISCONNECT_GRACE_MS }: SocketDeps,
+  {
+    registry,
+    store,
+    disconnectGraceMs = DEFAULT_DISCONNECT_GRACE_MS,
+    idleRoomMs = DEFAULT_IDLE_ROOM_MS,
+    sweepIntervalMs = DEFAULT_SWEEP_INTERVAL_MS,
+  }: SocketDeps,
 ): void {
   /** Pending removals of disconnected players, by player id. */
   const removalTimers = new Map<string, NodeJS.Timeout>();
@@ -129,6 +141,18 @@ export function attachSocketHandlers(
     socket.data = { playerId, roomCode: code };
     void socket.join(code);
   };
+
+  /** Removes idle rooms; anyone still attached is sent back to the home screen. */
+  const sweep = setInterval(() => {
+    for (const code of store.removeIdle(idleRoomMs)) {
+      io.to(code).emit('error', {
+        code: 'SESSION_EXPIRED',
+        message: 'Room closed after inactivity',
+      });
+      io.in(code).socketsLeave(code);
+    }
+  }, sweepIntervalMs);
+  sweep.unref();
 
   io.on('connection', (socket) => {
     /** Validates the payload and reports errors, so handlers only see valid input. */
