@@ -8,6 +8,7 @@ import {
   createRoom,
   generateRoomCode,
   joinRoom,
+  leaveRoom,
   normalizeRoomCode,
   setRoomTags,
   shuffle,
@@ -59,8 +60,27 @@ export function attachSocketHandlers(io: TypedServer, { registry, store }: Socke
     }
   };
 
+  /** Takes the socket's player out of its room, if any, and tells everyone else. */
+  const removePlayer = (socket: TypedSocket) => {
+    const { roomCode, playerId } = socket.data;
+    socket.data = {};
+    if (!roomCode) return;
+    void socket.leave(roomCode);
+    const room = store.get(roomCode);
+    if (!room || !playerId) return;
+    const result = leaveRoom(room, playerId);
+    if (!result.ok) return;
+    if (!result.value.room) {
+      store.delete(roomCode);
+      return;
+    }
+    store.set(result.value.room);
+    broadcastRoom(roomCode);
+    for (const cardId of result.value.newMatches) io.to(roomCode).emit('match', { cardId });
+  };
+
   const enterRoom = (socket: TypedSocket, code: string, playerId: string) => {
-    if (socket.data.roomCode) void socket.leave(socket.data.roomCode);
+    removePlayer(socket);
     socket.data = { playerId, roomCode: code };
     void socket.join(code);
   };
@@ -148,6 +168,10 @@ export function attachSocketHandlers(io: TypedServer, { registry, store }: Socke
       store.set(result.value);
       broadcastRoom(room.code);
     });
+
+    on('room:leave', null, () => removePlayer(socket));
+
+    socket.on('disconnect', () => removePlayer(socket));
 
     on('card:vote', voteSchema, ({ cardId, like }) => {
       const ctx = currentRoom();

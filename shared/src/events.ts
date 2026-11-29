@@ -35,6 +35,7 @@ export interface ClientToServerEvents {
   /** Host only. */
   'room:start': () => void;
   'card:vote': (payload: VotePayload) => void;
+  'room:leave': () => void;
 }
 
 export interface ServerToClientEvents {

@@ -156,6 +156,40 @@ export function castVote(
   return ok({ room: next, newMatch });
 }
 
+/**
+ * Removes a player. The host role passes to the next player in join order, matches are
+ * recomputed for the remaining players, and the room finishes if everyone left has voted on
+ * everything. Returns `room: null` when the last player leaves, so the caller can delete it.
+ */
+export function leaveRoom(
+  room: Room,
+  playerId: string,
+): RoomResult<{ room: Room | null; newMatches: string[] }> {
+  if (!room.players.some((p) => p.id === playerId)) return fail('NOT_IN_ROOM');
+
+  const remaining = room.players.filter((p) => p.id !== playerId);
+  if (remaining.length === 0) return ok({ room: null, newMatches: [] });
+
+  const players = remaining.some((p) => p.isHost)
+    ? remaining
+    : remaining.map((p, i) => ({ ...p, isHost: i === 0 }));
+
+  // Drop the leaver's votes so counts (progress, almost matches) only reflect current players.
+  const votes: Room['votes'] = {};
+  for (const [cardId, cardVotes] of Object.entries(room.votes)) {
+    const { [playerId]: _removed, ...rest } = cardVotes;
+    votes[cardId] = rest;
+  }
+
+  let next: Room = { ...room, players, votes };
+  if (room.status === 'lobby') return ok({ room: next, newMatches: [] });
+
+  const newMatches = computeMatches(next).filter((id) => !room.matches.includes(id));
+  next = { ...next, matches: [...room.matches, ...newMatches] };
+  if (next.status === 'swiping' && isFinished(next)) next = { ...next, status: 'done' };
+  return ok({ room: next, newMatches });
+}
+
 /** How many current cards each player has voted on, in `players` order. Counts only, never votes. */
 export function computeProgress(room: Room): PlayerProgress[] {
   return room.players.map((p) => ({
