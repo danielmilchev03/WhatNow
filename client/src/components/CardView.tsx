@@ -27,6 +27,9 @@ export function CardView({ card }: { card: Card }) {
           ))}
         </ul>
       )}
+      {typeof card.meta?.watchProviders === 'string' && (
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('card.justWatchCredit')}</p>
+      )}
     </article>
   );
 }

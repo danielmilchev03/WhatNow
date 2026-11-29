@@ -91,7 +91,9 @@
       "outdoor": "🌳 Outdoor",
       "both": "🏠🌳 Indoor or outdoor"
     },
-    "rating": "⭐ {{rating}}"
+    "rating": "⭐ {{rating}}",
+    "watchOn": "📺 {{providers}}",
+    "justWatchCredit": "Streaming data: JustWatch"
   },
   "share": {
     "text": "Tonight: {{picks}} 🎉",
@@ -111,6 +113,7 @@
     "local": "Activities, food and the offline movie deck are written for this app.",
     "tmdbName": "The Movie Database (TMDB)",
     "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-    "close": "Back"
+    "close": "Back",
+    "justWatch": "Where-to-watch data is provided by"
   }
 }

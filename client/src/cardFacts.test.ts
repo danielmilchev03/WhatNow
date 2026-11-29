@@ -38,6 +38,12 @@ describe('cardFacts', () => {
     expect(cardFacts({ rating: 8 })).toEqual([{ key: 'card.rating', values: { rating: '8.0' } }]);
   });
 
+  it('shows where to watch', () => {
+    expect(cardFacts({ watchProviders: 'Netflix, HBO Max' })).toEqual([
+      { key: 'card.watchOn', values: { providers: 'Netflix, HBO Max' } },
+    ]);
+  });
+
   it('has a label for every setting', () => {
     for (const setting of SETTINGS) expect(en.card.setting[setting]).toBeTruthy();
   });

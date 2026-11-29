@@ -100,6 +100,38 @@ export interface TmdbDiscoverOptions {
   emoji: string;
   /** Result pages to fetch (20 cards each). */
   pages?: number;
+  /** Country for "where to watch" (ISO 3166-1, e.g. "BG"). Without it, cards skip that lookup. */
+  region?: string;
+}
+
+/** How many watch-provider lookups run at once, to stay well inside TMDB's rate limits. */
+const WATCH_PROVIDER_CONCURRENCY = 8;
+
+const watchProvidersSchema = z.object({
+  results: z.record(
+    z.string(),
+    z.object({
+      flatrate: z.array(z.object({ provider_name: z.string() })).optional(),
+    }),
+  ),
+});
+
+/** Runs `fn` over `items` with at most `limit` calls in flight, keeping the order. */
+export async function mapWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i] as T);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
 }
 
 /** A deck of popular movies or TV shows from TMDB `discover`, filtered by genre tags. */
@@ -150,7 +182,35 @@ export class TmdbDiscoverProvider implements CardProvider {
       .flatMap((page) => page.results)
       .filter((r) => !seen.has(r.id) && seen.add(r.id))
       .map((r) => this.toCard(r, genres));
-    return options.limit !== undefined ? cards.slice(0, options.limit) : cards;
+    const limited = options.limit !== undefined ? cards.slice(0, options.limit) : cards;
+
+    const region = options.region ?? this.options.region;
+    if (!region) return limited;
+    return mapWithConcurrency(limited, WATCH_PROVIDER_CONCURRENCY, (card) =>
+      this.withWatchProviders(card, region),
+    );
+  }
+
+  /**
+   * Adds subscription streaming services for the region (data from JustWatch, via TMDB).
+   * A failed lookup just leaves the card without them.
+   */
+  private async withWatchProviders(card: Card, region: string): Promise<Card> {
+    try {
+      const { results } = await this.client.get(
+        `/${this.options.media}/${card.meta?.tmdbId}/watch/providers`,
+        {},
+        watchProvidersSchema,
+      );
+      const names = results[region.toUpperCase()]?.flatrate?.map((p) => p.provider_name) ?? [];
+      if (names.length === 0) return card;
+      return {
+        ...card,
+        meta: { ...card.meta, watchProviders: names.join(', '), watchRegion: region },
+      };
+    } catch {
+      return card;
+    }
   }
 
   private async genres(): Promise<Map<number, string>> {
