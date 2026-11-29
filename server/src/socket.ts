@@ -11,6 +11,7 @@ import {
 import type { ProviderRegistry } from './providers';
 import {
   castVote,
+  editCustomCards,
   createRoom,
   generateRoomCode,
   joinRoom,
@@ -244,7 +245,7 @@ export function attachSocketHandlers(
       broadcastRoom(code);
     });
 
-    on('room:options', roomOptionsSchema, ({ tags, location }) => {
+    on('room:options', roomOptionsSchema, ({ tags, location, addCustomCard, removeCustomCard }) => {
       const ctx = currentRoom();
       if (!ctx) return;
       let room = ctx.room;
@@ -259,6 +260,14 @@ export function attachSocketHandlers(
         room = result.value;
         // Warm the cache while the host invites people: some sources (Overpass) are slow.
         if (location) registry.getCards(room.deckId, room.options).catch(() => undefined);
+      }
+      if (addCustomCard !== undefined || removeCustomCard !== undefined) {
+        const result = editCustomCards(room, ctx.playerId, {
+          add: addCustomCard,
+          remove: removeCustomCard,
+        });
+        if (!result.ok) return sendError(socket, result.error);
+        room = result.value;
       }
       store.set(room);
       broadcastRoom(room.code);

@@ -1,5 +1,6 @@
 import { LocalJsonProvider } from './localJson';
 import { ProviderRegistry } from './registry';
+import { CustomDeckProvider } from './custom';
 import { FoursquarePlacesProvider } from './foursquare';
 import { OverpassPlacesProvider } from './places';
 import { TmdbClient, TmdbDiscoverProvider, type FetchFn } from './tmdb';
@@ -48,13 +49,15 @@ export function createDefaultRegistry(options: RegistryOptions = {}): ProviderRe
       new FoursquarePlacesProvider({ apiKey: options.foursquareApiKey, fetch: options.fetch }),
     );
   }
-  return registry.register(
-    new OverpassPlacesProvider({
-      url: options.overpassUrl ?? 'https://overpass-api.de/api/interpreter',
-      userAgent: options.userAgent ?? 'WhatNow/0.1',
-      fetch: options.fetch,
-    }),
-  );
+  return registry
+    .register(
+      new OverpassPlacesProvider({
+        url: options.overpassUrl ?? 'https://overpass-api.de/api/interpreter',
+        userAgent: options.userAgent ?? 'WhatNow/0.1',
+        fetch: options.fetch,
+      }),
+    )
+    .register(new CustomDeckProvider());
 }
 
 export { LocalJsonProvider, collectTags, filterCards } from './localJson';

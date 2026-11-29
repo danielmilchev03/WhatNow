@@ -17,6 +17,9 @@ interface RoomContextValue {
   setTags: (tags: string[]) => void;
   /** Host only: where to look for places. */
   setLocation: (location: GeoLocation) => void;
+  /** Host only: add or remove one custom deck card. */
+  addCustomCard: (title: string) => void;
+  removeCustomCard: (title: string) => void;
   startRoom: () => void;
   vote: (cardId: string, like: boolean) => void;
   dismissError: () => void;
@@ -86,6 +89,8 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       joinRoom: (code, name) => socket.emit('room:join', { code, name }),
       setTags: (tags) => socket.emit('room:options', { tags }),
       setLocation: (location) => socket.emit('room:options', { location }),
+      addCustomCard: (title) => socket.emit('room:options', { addCustomCard: title }),
+      removeCustomCard: (title) => socket.emit('room:options', { removeCustomCard: title }),
       startRoom: () => socket.emit('room:start'),
       vote: (cardId, like) => socket.emit('card:vote', { cardId, like }),
       nextRound: () => socket.emit('room:nextRound'),

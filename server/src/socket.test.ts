@@ -348,6 +348,31 @@ describe('combo night', () => {
   });
 });
 
+describe('custom deck', () => {
+  it("deals exactly the host's cards", async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'custom', name: 'Ana' });
+    await created;
+
+    const empty = nextError(host);
+    host.emit('room:start');
+    expect((await empty).code).toBe('NO_CARDS');
+
+    // Sent back to back, without waiting: none of them may get lost.
+    const withCards = nextState(host, (r) => r.options.customCards?.length === 3);
+    for (const title of ['Sushi', 'Pizza', 'Tacos']) {
+      host.emit('room:options', { addCustomCard: title });
+    }
+    await withCards;
+
+    const swiping = nextState(host, (r) => r.status === 'swiping');
+    host.emit('room:start');
+    const room = await swiping;
+    expect(room.cards.map((c) => c.title).sort()).toEqual(['Pizza', 'Sushi', 'Tacos']);
+  });
+});
+
 describe('reconnect', () => {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

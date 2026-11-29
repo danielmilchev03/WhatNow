@@ -18,6 +18,12 @@ export interface RoomOptionsPayload {
   tags?: string[];
   /** Where to look for places; null clears it. */
   location?: GeoLocation | null;
+  /**
+   * Custom deck: add or remove one card. Single operations rather than the whole list, so
+   * quick edits can't overwrite each other while the previous one is still in flight.
+   */
+  addCustomCard?: string;
+  removeCustomCard?: string;
 }
 
 export interface RejoinPayload {
