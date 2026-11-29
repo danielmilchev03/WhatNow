@@ -30,6 +30,11 @@ export const joinRoomSchema = z.object({
   name,
 });
 
+export const rejoinSchema = z.object({
+  code: z.string().trim().length(ROOM_CODE_LENGTH),
+  playerId: z.uuid(),
+});
+
 export const roomOptionsSchema = z.object({
   tags: z.array(z.string().min(1).max(50)).max(50),
 });

@@ -16,6 +16,11 @@ export interface RoomOptionsPayload {
   tags: string[];
 }
 
+export interface RejoinPayload {
+  code: string;
+  playerId: string;
+}
+
 export interface VotePayload {
   cardId: string;
   like: boolean;
@@ -30,6 +35,8 @@ export interface ErrorPayload {
 export interface ClientToServerEvents {
   'room:create': (payload: CreateRoomPayload) => void;
   'room:join': (payload: JoinRoomPayload) => void;
+  /** Re-attaches a new connection to a player who is still in the room (e.g. after a reload). */
+  'room:rejoin': (payload: RejoinPayload) => void;
   /** Host only, in the lobby. */
   'room:options': (payload: RoomOptionsPayload) => void;
   /** Host only. */

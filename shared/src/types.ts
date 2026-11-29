@@ -118,6 +118,7 @@ export const ERROR_CODES = [
   'ALREADY_VOTED',
   'DECK_UNAVAILABLE',
   'NO_CARDS',
+  'SESSION_EXPIRED',
   'INTERNAL',
 ] as const;
 
