@@ -5,7 +5,12 @@
     "description": "Catch whatever's on the big screen tonight.",
     "emoji": "🍿",
     "tags": ["indoor", "evening"],
-    "meta": { "placeQuery": "amenity=cinema" }
+    "meta": {
+      "durationMinutes": 150,
+      "price": "$$",
+      "setting": "indoor",
+      "placeQuery": "amenity=cinema"
+    }
   },
   {
     "id": "dinner-out",
@@ -13,7 +18,12 @@
     "description": "Somewhere new, or the old favorite.",
     "emoji": "🍽️",
     "tags": ["indoor", "food"],
-    "meta": { "placeQuery": "amenity=restaurant" }
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$$$",
+      "setting": "indoor",
+      "placeQuery": "amenity=restaurant"
+    }
   },
   {
     "id": "walk",
@@ -21,7 +31,12 @@
     "description": "Fresh air, no plan, just talk.",
     "emoji": "🚶",
     "tags": ["outdoor", "free", "active"],
-    "meta": { "placeQuery": "leisure=park" }
+    "meta": {
+      "durationMinutes": 60,
+      "price": "$",
+      "setting": "outdoor",
+      "placeQuery": "leisure=park"
+    }
   },
   {
     "id": "bowling",
@@ -29,35 +44,60 @@
     "description": "Bad shoes, good fun.",
     "emoji": "🎳",
     "tags": ["indoor", "active"],
-    "meta": { "placeQuery": "leisure=bowling_alley" }
+    "meta": {
+      "durationMinutes": 90,
+      "price": "$$",
+      "setting": "indoor",
+      "placeQuery": "leisure=bowling_alley"
+    }
   },
   {
     "id": "board-games",
     "title": "Board games",
     "description": "Dust off a box and get competitive.",
     "emoji": "🎲",
-    "tags": ["indoor", "home", "cheap"]
+    "tags": ["indoor", "home", "cheap"],
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$",
+      "setting": "indoor"
+    }
   },
   {
     "id": "bike-ride",
     "title": "Bike ride",
     "description": "Pick a direction and pedal.",
     "emoji": "🚲",
-    "tags": ["outdoor", "active", "cheap"]
+    "tags": ["outdoor", "active", "cheap"],
+    "meta": {
+      "durationMinutes": 90,
+      "price": "$",
+      "setting": "outdoor"
+    }
   },
   {
     "id": "movie-night",
     "title": "Movie night at home",
     "description": "Blankets, snacks and a film.",
     "emoji": "🛋️",
-    "tags": ["indoor", "home", "cheap"]
+    "tags": ["indoor", "home", "cheap"],
+    "meta": {
+      "durationMinutes": 150,
+      "price": "$",
+      "setting": "indoor"
+    }
   },
   {
     "id": "cook-together",
     "title": "Cook something together",
     "description": "Try a recipe none of you has made before.",
     "emoji": "👩‍🍳",
-    "tags": ["indoor", "home", "food", "cheap"]
+    "tags": ["indoor", "home", "food", "cheap"],
+    "meta": {
+      "durationMinutes": 90,
+      "price": "$",
+      "setting": "indoor"
+    }
   },
   {
     "id": "karaoke",
@@ -65,7 +105,12 @@
     "description": "Everyone sings, nobody is judged. Much.",
     "emoji": "🎤",
     "tags": ["indoor", "evening"],
-    "meta": { "placeQuery": "amenity=karaoke_box" }
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$$",
+      "setting": "indoor",
+      "placeQuery": "amenity=karaoke_box"
+    }
   },
   {
     "id": "picnic",
@@ -73,7 +118,12 @@
     "description": "Pack some food and find a patch of grass.",
     "emoji": "🧺",
     "tags": ["outdoor", "food", "cheap"],
-    "meta": { "placeQuery": "leisure=park" }
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$",
+      "setting": "outdoor",
+      "placeQuery": "leisure=park"
+    }
   },
   {
     "id": "escape-room",
@@ -81,7 +131,12 @@
     "description": "Sixty minutes to get out of a locked room.",
     "emoji": "🔐",
     "tags": ["indoor", "active"],
-    "meta": { "placeQuery": "leisure=escape_game" }
+    "meta": {
+      "durationMinutes": 60,
+      "price": "$$$",
+      "setting": "indoor",
+      "placeQuery": "leisure=escape_game"
+    }
   },
   {
     "id": "museum",
@@ -89,7 +144,12 @@
     "description": "See something you've never seen before.",
     "emoji": "🏛️",
     "tags": ["indoor", "culture"],
-    "meta": { "placeQuery": "tourism=museum" }
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$$",
+      "setting": "indoor",
+      "placeQuery": "tourism=museum"
+    }
   },
   {
     "id": "bar",
@@ -97,21 +157,36 @@
     "description": "A couple of drinks somewhere cozy.",
     "emoji": "🍻",
     "tags": ["indoor", "evening"],
-    "meta": { "placeQuery": "amenity=bar" }
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$$",
+      "setting": "indoor",
+      "placeQuery": "amenity=bar"
+    }
   },
   {
     "id": "hike",
     "title": "Short hike",
     "description": "Find a trail and a view.",
     "emoji": "🥾",
-    "tags": ["outdoor", "active", "free"]
+    "tags": ["outdoor", "active", "free"],
+    "meta": {
+      "durationMinutes": 180,
+      "price": "$",
+      "setting": "outdoor"
+    }
   },
   {
     "id": "video-games",
     "title": "Video games",
     "description": "Co-op or versus, your call.",
     "emoji": "🎮",
-    "tags": ["indoor", "home", "cheap"]
+    "tags": ["indoor", "home", "cheap"],
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$",
+      "setting": "indoor"
+    }
   },
   {
     "id": "concert",
@@ -119,14 +194,24 @@
     "description": "Find a gig or a bar with a band tonight.",
     "emoji": "🎸",
     "tags": ["indoor", "evening", "culture"],
-    "meta": { "placeQuery": "amenity=music_venue" }
+    "meta": {
+      "durationMinutes": 180,
+      "price": "$$$",
+      "setting": "indoor",
+      "placeQuery": "amenity=music_venue"
+    }
   },
   {
     "id": "stargazing",
     "title": "Stargazing",
     "description": "Drive out of the city lights and look up.",
     "emoji": "🌌",
-    "tags": ["outdoor", "evening", "free"]
+    "tags": ["outdoor", "evening", "free"],
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$",
+      "setting": "outdoor"
+    }
   },
   {
     "id": "coffee",
@@ -134,7 +219,12 @@
     "description": "Slow afternoon at a café.",
     "emoji": "☕",
     "tags": ["indoor", "food", "cheap"],
-    "meta": { "placeQuery": "amenity=cafe" }
+    "meta": {
+      "durationMinutes": 60,
+      "price": "$",
+      "setting": "indoor",
+      "placeQuery": "amenity=cafe"
+    }
   },
   {
     "id": "swimming",
@@ -142,7 +232,12 @@
     "description": "Pool, lake or sea, whatever is close.",
     "emoji": "🏊",
     "tags": ["active", "outdoor"],
-    "meta": { "placeQuery": "leisure=swimming_pool" }
+    "meta": {
+      "durationMinutes": 90,
+      "price": "$$",
+      "setting": "both",
+      "placeQuery": "leisure=swimming_pool"
+    }
   },
   {
     "id": "quiz-night",
@@ -150,14 +245,24 @@
     "description": "Test your useless knowledge as a team.",
     "emoji": "🧠",
     "tags": ["indoor", "evening"],
-    "meta": { "placeQuery": "amenity=pub" }
+    "meta": {
+      "durationMinutes": 150,
+      "price": "$$",
+      "setting": "indoor",
+      "placeQuery": "amenity=pub"
+    }
   },
   {
     "id": "puzzle",
     "title": "Jigsaw puzzle",
     "description": "A thousand pieces and a playlist.",
     "emoji": "🧩",
-    "tags": ["indoor", "home", "cheap"]
+    "tags": ["indoor", "home", "cheap"],
+    "meta": {
+      "durationMinutes": 120,
+      "price": "$",
+      "setting": "indoor"
+    }
   },
   {
     "id": "climbing",
@@ -165,6 +270,11 @@
     "description": "Bouldering for beginners is easier than it looks.",
     "emoji": "🧗",
     "tags": ["indoor", "active"],
-    "meta": { "placeQuery": "sport=climbing" }
+    "meta": {
+      "durationMinutes": 90,
+      "price": "$$",
+      "setting": "indoor",
+      "placeQuery": "sport=climbing"
+    }
   }
 ]

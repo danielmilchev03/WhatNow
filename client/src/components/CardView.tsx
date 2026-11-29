@@ -1,6 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import type { Card } from '@whatnow/shared';
+import { cardFacts } from '../cardFacts';
 
 export function CardView({ card }: { card: Card }) {
+  const { t } = useTranslation();
+  const facts = cardFacts(card.meta);
   return (
     <article className="flex min-h-80 flex-col items-center justify-center gap-3 rounded-2xl border p-6 text-center shadow-lg">
       {card.imageUrl ? (
@@ -11,6 +15,15 @@ export function CardView({ card }: { card: Card }) {
       <h2 className="text-2xl font-bold">{card.title}</h2>
       {card.subtitle && <p className="text-gray-500">{card.subtitle}</p>}
       {card.description && <p>{card.description}</p>}
+      {facts.length > 0 && (
+        <ul className="flex flex-wrap justify-center gap-2 text-sm">
+          {facts.map((fact) => (
+            <li key={fact.key} className="rounded-full bg-gray-100 px-3 py-1 text-gray-700">
+              {t(fact.key, fact.values ?? {})}
+            </li>
+          ))}
+        </ul>
+      )}
     </article>
   );
 }
