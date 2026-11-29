@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
+import { AboutScreen } from './components/AboutScreen';
 import { MatchOverlay } from './components/MatchOverlay';
 import { ThemeToggle } from './components/ThemeToggle';
 import { useRoom } from './room';
@@ -43,6 +45,7 @@ function MatchLayer() {
 
 export function App() {
   const { t } = useTranslation();
+  const [showAbout, setShowAbout] = useState(false);
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col p-4">
       <header className="mb-4 grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
@@ -52,8 +55,19 @@ export function App() {
       <ErrorBanner />
       <MatchLayer />
       <main className="flex-1">
-        <CurrentScreen />
+        {showAbout ? <AboutScreen onClose={() => setShowAbout(false)} /> : <CurrentScreen />}
       </main>
+      {!showAbout && (
+        <footer className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => setShowAbout(true)}
+            className="text-sm text-gray-500 underline dark:text-gray-400"
+          >
+            {t('about.link')}
+          </button>
+        </footer>
+      )}
     </div>
   );
 }

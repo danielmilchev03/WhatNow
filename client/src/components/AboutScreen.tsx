@@ -1,0 +1,32 @@
+import { useTranslation } from 'react-i18next';
+
+/** What the app is, and the attribution every data source requires. */
+export function AboutScreen({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-xl font-semibold">{t('about.title')}</h2>
+      <p>{t('about.intro')}</p>
+
+      <section className="flex flex-col gap-2">
+        <h3 className="font-semibold">{t('about.sourcesTitle')}</h3>
+        <p className="text-sm">{t('about.local')}</p>
+        <div className="flex flex-col gap-2 rounded-xl border p-4 text-sm">
+          <a
+            href="https://www.themoviedb.org/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold text-[#01b4e4]"
+          >
+            {t('about.tmdbName')}
+          </a>
+          <p>{t('about.tmdbNotice')}</p>
+        </div>
+      </section>
+
+      <button type="button" onClick={onClose} className="rounded-lg border p-3">
+        {t('about.close')}
+      </button>
+    </div>
+  );
+}

@@ -5,7 +5,7 @@ import express from 'express';
 import { DECK_IDS, type DeckId } from '@whatnow/shared';
 import { Server } from 'socket.io';
 import { CLIENT_DIST_DIR } from './paths';
-import { collectTags, createDefaultRegistry } from './providers';
+import { createDefaultRegistry } from './providers';
 import { attachSocketHandlers, type SocketDeps, type TypedServer } from './socket';
 import { RoomStore } from './store';
 
@@ -34,13 +34,12 @@ export function createAppServer(deps: AppDeps = {}): { httpServer: HttpServer; i
   /** Tags the host can filter by in the lobby. */
   app.get('/api/decks/:deckId/tags', async (req, res, next) => {
     const deckId = req.params.deckId as DeckId;
-    const provider = DECK_IDS.includes(deckId) ? registry.get(deckId) : undefined;
-    if (!provider) {
+    if (!DECK_IDS.includes(deckId) || !registry.get(deckId)) {
       res.status(404).json({ code: 'DECK_UNAVAILABLE' });
       return;
     }
     try {
-      res.json(collectTags(await provider.getCards({})));
+      res.json(await registry.getTags(deckId));
     } catch (err) {
       next(err);
     }

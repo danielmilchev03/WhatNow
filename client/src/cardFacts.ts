@@ -9,7 +9,7 @@ export interface CardFact {
 const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
   typeof value === 'string' && (list as readonly string[]).includes(value);
 
-/** Turns the well-known `meta` keys (durationMinutes, price, setting) into displayable facts. */
+/** Turns the well-known `meta` keys (durationMinutes, rating, price, setting) into displayable facts. */
 export function cardFacts(meta: Card['meta']): CardFact[] {
   if (!meta) return [];
   const facts: CardFact[] = [];
@@ -22,6 +22,9 @@ export function cardFacts(meta: Card['meta']): CardFact[] {
         : // Rounded to the nearest half hour: 90 min -> 1.5 h.
           { key: 'card.durationHours', values: { count: Math.round(minutes / 30) / 2 } },
     );
+  }
+  if (typeof meta.rating === 'number' && meta.rating > 0) {
+    facts.push({ key: 'card.rating', values: { rating: meta.rating.toFixed(1) } });
   }
   if (isOneOf(PRICE_LEVELS, meta.price)) {
     facts.push({ key: 'card.price', values: { price: meta.price } });

@@ -41,6 +41,8 @@ export interface CardProvider {
   /** e.g. false when the API key is missing. */
   isAvailable(): boolean;
   getCards(options: DeckOptions): Promise<Card[]>;
+  /** Tags the lobby can filter by. Without it, tags are collected from `getCards({})`. */
+  getTags?(): Promise<string[]>;
 }
 
 /** What the home screen needs to know about a deck. */

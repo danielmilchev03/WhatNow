@@ -34,6 +34,10 @@ describe('cardFacts', () => {
     );
   });
 
+  it('shows a rating with one decimal', () => {
+    expect(cardFacts({ rating: 8 })).toEqual([{ key: 'card.rating', values: { rating: '8.0' } }]);
+  });
+
   it('has a label for every setting', () => {
     for (const setting of SETTINGS) expect(en.card.setting[setting]).toBeTruthy();
   });

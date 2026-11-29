@@ -58,12 +58,12 @@ built client. Either way the browser talks to one origin, so there is no CORS se
 
 ## Data sources and attribution
 
-| Source                                                                | Used for                            | Status  | Attribution                                                                                                |
-| --------------------------------------------------------------------- | ----------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
-| Local JSON (`data/decks/`)                                            | Movies and activities               | Active  | Hand-written for this project                                                                              |
-| [TMDB](https://www.themoviedb.org/)                                   | Movies, TV, posters, where to watch | Planned | "This product uses the TMDB API but is not endorsed or certified by TMDB.", with the TMDB logo, in the app |
-| [JustWatch](https://www.justwatch.com/) (via TMDB)                    | Streaming availability              | Planned | Credited next to watch-provider data, as TMDB requires                                                     |
-| [OpenStreetMap](https://www.openstreetmap.org/) (Overpass, Nominatim) | Nearby places                       | Planned | "© OpenStreetMap contributors" (ODbL), shown on the places deck                                            |
+| Source                                                                | Used for                            | Status                     | Attribution                                                                                                |
+| --------------------------------------------------------------------- | ----------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Local JSON (`data/decks/`)                                            | Movies and activities               | Active                     | Hand-written for this project                                                                              |
+| [TMDB](https://www.themoviedb.org/)                                   | Movies, TV, posters, where to watch | Active with `TMDB_API_KEY` | "This product uses the TMDB API but is not endorsed or certified by TMDB.", with the TMDB logo, in the app |
+| [JustWatch](https://www.justwatch.com/) (via TMDB)                    | Streaming availability              | Planned                    | Credited next to watch-provider data, as TMDB requires                                                     |
+| [OpenStreetMap](https://www.openstreetmap.org/) (Overpass, Nominatim) | Nearby places                       | Planned                    | "© OpenStreetMap contributors" (ODbL), shown on the places deck                                            |
 
 Movie titles and descriptions in the local deck are short summaries written for this project.
 

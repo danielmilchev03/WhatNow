@@ -235,9 +235,8 @@ export function attachSocketHandlers(
     on('room:start', null, async () => {
       const ctx = currentRoom();
       if (!ctx) return;
-      const provider = registry.get(ctx.room.deckId);
-      if (!provider) return sendError(socket, 'DECK_UNAVAILABLE');
-      const cards = shuffle(await provider.getCards(ctx.room.options));
+      if (!registry.get(ctx.room.deckId)) return sendError(socket, 'DECK_UNAVAILABLE');
+      const cards = shuffle(await registry.getCards(ctx.room.deckId, ctx.room.options));
 
       // Re-read after the await: the room may have changed while cards were loading.
       const room = store.get(ctx.room.code);

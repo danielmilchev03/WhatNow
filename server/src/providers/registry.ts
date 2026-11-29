@@ -1,8 +1,10 @@
-import type { CardProvider, DeckId, DeckInfo } from '@whatnow/shared';
+import type { Card, CardProvider, DeckId, DeckInfo, DeckOptions } from '@whatnow/shared';
+import { collectTags } from './localJson';
 
 /**
  * Card providers per deck, in priority order. The first available provider wins,
- * so an API-backed provider can sit in front of the local JSON fallback.
+ * so an API-backed provider can sit in front of the local JSON fallback. If it fails,
+ * the next available provider is used instead, so an API outage doesn't break a room.
  */
 export class ProviderRegistry {
   private readonly providers = new Map<DeckId, CardProvider[]>();
@@ -14,10 +16,41 @@ export class ProviderRegistry {
   }
 
   get(deckId: DeckId): CardProvider | undefined {
-    return this.providers.get(deckId)?.find((p) => p.isAvailable());
+    return this.available(deckId)[0];
   }
 
   list(): DeckInfo[] {
     return [...this.providers.keys()].map((id) => ({ id, available: this.get(id) !== undefined }));
+  }
+
+  /** Cards from the first available provider that doesn't fail. Throws if none is available. */
+  getCards(deckId: DeckId, options: DeckOptions): Promise<Card[]> {
+    return this.firstSuccessful(deckId, (p) => p.getCards(options));
+  }
+
+  getTags(deckId: DeckId): Promise<string[]> {
+    return this.firstSuccessful(deckId, async (p) =>
+      p.getTags ? p.getTags() : collectTags(await p.getCards({})),
+    );
+  }
+
+  private available(deckId: DeckId): CardProvider[] {
+    return this.providers.get(deckId)?.filter((p) => p.isAvailable()) ?? [];
+  }
+
+  private async firstSuccessful<T>(
+    deckId: DeckId,
+    run: (p: CardProvider) => Promise<T>,
+  ): Promise<T> {
+    let lastError: unknown = new Error(`No available provider for deck "${deckId}"`);
+    for (const provider of this.available(deckId)) {
+      try {
+        return await run(provider);
+      } catch (err) {
+        console.warn(`[providers] ${deckId} provider failed, trying the next one`, err);
+        lastError = err;
+      }
+    }
+    throw lastError;
   }
 }
