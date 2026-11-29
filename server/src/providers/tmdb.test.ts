@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { TmdbClient, TmdbDiscoverProvider, genreSlug, type FetchFn } from './tmdb';
+import {
+  TmdbClient,
+  TmdbDiscoverProvider,
+  genreSlug,
+  mapWithConcurrency,
+  type FetchFn,
+} from './tmdb';
 
 const GENRES = {
   genres: [
@@ -131,5 +137,80 @@ describe('TmdbDiscoverProvider', () => {
   it('fails on HTTP errors so the registry can fall back to local data', async () => {
     const failing: FetchFn = async () => new Response('nope', { status: 401 });
     await expect(provider(failing).getCards({})).rejects.toThrow('401');
+  });
+});
+
+describe('where to watch', () => {
+  function fakeWithProviders(failFor?: number) {
+    return vi.fn<FetchFn>(async (url) => {
+      const { pathname, searchParams } = new URL(url);
+      if (pathname.endsWith('/genre/movie/list')) return Response.json(GENRES);
+      const watch = pathname.match(/\/movie\/(\d+)\/watch\/providers$/);
+      if (watch) {
+        if (Number(watch[1]) === failFor) return new Response('oops', { status: 500 });
+        return Response.json({
+          results: {
+            BG: { flatrate: [{ provider_name: 'Netflix' }, { provider_name: 'HBO Max' }] },
+            US: { flatrate: [{ provider_name: 'Hulu' }] },
+          },
+        });
+      }
+      return Response.json(discoverPage(Number(searchParams.get('page'))));
+    });
+  }
+
+  const withRegion = (fetchFn: FetchFn, region?: string) =>
+    new TmdbDiscoverProvider(new TmdbClient({ apiKey: 'abc123', fetch: fetchFn }), {
+      deckId: 'movies',
+      media: 'movie',
+      emoji: '🎬',
+      region,
+    });
+
+  it('adds subscription services for the region', async () => {
+    const cards = await withRegion(fakeWithProviders(), 'BG').getCards({ limit: 1 });
+    expect(cards[0]!.meta).toMatchObject({ watchProviders: 'Netflix, HBO Max', watchRegion: 'BG' });
+  });
+
+  it('lets the deck options override the region', async () => {
+    const cards = await withRegion(fakeWithProviders(), 'BG').getCards({ limit: 1, region: 'us' });
+    expect(cards[0]!.meta?.watchProviders).toBe('Hulu');
+  });
+
+  it('skips the lookup without a region', async () => {
+    const fetchFn = fakeWithProviders();
+    const cards = await withRegion(fetchFn).getCards({ limit: 1 });
+    expect(cards[0]!.meta?.watchProviders).toBeUndefined();
+    expect(fetchFn.mock.calls.some(([url]) => url.includes('watch/providers'))).toBe(false);
+  });
+
+  it('keeps a card when its lookup fails', async () => {
+    const cards = await withRegion(fakeWithProviders(27206), 'BG').getCards({});
+    expect(cards.find((c) => c.id === 'tmdb-movie-27206')!.meta?.watchProviders).toBeUndefined();
+    expect(cards.find((c) => c.id === 'tmdb-movie-1')!.meta?.watchProviders).toBe(
+      'Netflix, HBO Max',
+    );
+  });
+
+  it('only looks up the cards it returns', async () => {
+    const fetchFn = fakeWithProviders();
+    await withRegion(fetchFn, 'BG').getCards({ limit: 2 });
+    expect(fetchFn.mock.calls.filter(([url]) => url.includes('watch/providers'))).toHaveLength(2);
+  });
+});
+
+describe('mapWithConcurrency', () => {
+  it('keeps order and never runs more than the limit at once', async () => {
+    let running = 0;
+    let peak = 0;
+    const result = await mapWithConcurrency([1, 2, 3, 4, 5], 2, async (n) => {
+      running++;
+      peak = Math.max(peak, running);
+      await new Promise((r) => setTimeout(r, 5));
+      running--;
+      return n * 10;
+    });
+    expect(result).toEqual([10, 20, 30, 40, 50]);
+    expect(peak).toBe(2);
   });
 });

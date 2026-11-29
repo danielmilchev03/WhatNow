@@ -21,6 +21,17 @@ export function AboutScreen({ onClose }: { onClose: () => void }) {
             {t('about.tmdbName')}
           </a>
           <p>{t('about.tmdbNotice')}</p>
+          <p>
+            {t('about.justWatch')}{' '}
+            <a
+              href="https://www.justwatch.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              JustWatch
+            </a>
+          </p>
         </div>
       </section>
 

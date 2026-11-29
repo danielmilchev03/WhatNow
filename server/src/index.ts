@@ -2,7 +2,7 @@ import { createAppServer } from './app';
 import { config } from './config';
 import { createDefaultRegistry } from './providers';
 
-const registry = createDefaultRegistry({ tmdbApiKey: config.tmdbApiKey });
+const registry = createDefaultRegistry({ tmdbApiKey: config.tmdbApiKey, region: config.region });
 const { httpServer } = createAppServer({ registry });
 
 httpServer.listen(config.port, () => {
