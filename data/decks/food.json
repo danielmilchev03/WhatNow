@@ -1,0 +1,170 @@
+[
+  {
+    "id": "pizza",
+    "title": "Pizza",
+    "description": "Thin, thick, or the one with pineapple. Your call.",
+    "emoji": "🍕",
+    "tags": ["italian", "delivery", "comfort"],
+    "meta": { "placeQuery": "cuisine=pizza" }
+  },
+  {
+    "id": "sushi",
+    "title": "Sushi",
+    "description": "Maki, nigiri and too much wasabi.",
+    "emoji": "🍣",
+    "tags": ["japanese", "delivery", "fancy"],
+    "meta": { "placeQuery": "cuisine=sushi" }
+  },
+  {
+    "id": "burgers",
+    "title": "Burgers",
+    "description": "Juicy, messy, with fries on the side.",
+    "emoji": "🍔",
+    "tags": ["american", "delivery", "comfort"],
+    "meta": { "placeQuery": "cuisine=burger" }
+  },
+  {
+    "id": "cook-at-home",
+    "title": "Cook at home",
+    "description": "Pick a recipe and make it together.",
+    "emoji": "🧑‍🍳",
+    "tags": ["home", "cheap", "healthy"]
+  },
+  {
+    "id": "pasta",
+    "title": "Pasta",
+    "description": "Carbonara, bolognese or something new.",
+    "emoji": "🍝",
+    "tags": ["italian", "comfort", "home"]
+  },
+  {
+    "id": "tacos",
+    "title": "Tacos",
+    "description": "Build your own, add plenty of salsa.",
+    "emoji": "🌮",
+    "tags": ["mexican", "comfort"],
+    "meta": { "placeQuery": "cuisine=mexican" }
+  },
+  {
+    "id": "ramen",
+    "title": "Ramen",
+    "description": "A big steaming bowl of noodles.",
+    "emoji": "🍜",
+    "tags": ["japanese", "comfort"],
+    "meta": { "placeQuery": "cuisine=ramen" }
+  },
+  {
+    "id": "curry",
+    "title": "Curry",
+    "description": "Indian or Thai, mild or fiery.",
+    "emoji": "🍛",
+    "tags": ["indian", "spicy", "delivery"],
+    "meta": { "placeQuery": "cuisine=indian" }
+  },
+  {
+    "id": "salad",
+    "title": "Big salad",
+    "description": "Something fresh and light.",
+    "emoji": "🥗",
+    "tags": ["healthy", "home", "cheap"]
+  },
+  {
+    "id": "kebab",
+    "title": "Kebab",
+    "description": "Late-night classic, extra garlic sauce.",
+    "emoji": "🥙",
+    "tags": ["street-food", "cheap", "delivery"],
+    "meta": { "placeQuery": "cuisine=kebab" }
+  },
+  {
+    "id": "barbecue",
+    "title": "Barbecue",
+    "description": "Fire up the grill.",
+    "emoji": "🍖",
+    "tags": ["home", "comfort"]
+  },
+  {
+    "id": "dumplings",
+    "title": "Dumplings",
+    "description": "Steamed, fried, or both.",
+    "emoji": "🥟",
+    "tags": ["chinese", "delivery"],
+    "meta": { "placeQuery": "cuisine=chinese" }
+  },
+  {
+    "id": "pancakes",
+    "title": "Pancakes",
+    "description": "Breakfast for dinner, sweet or savory.",
+    "emoji": "🥞",
+    "tags": ["home", "sweet", "cheap"]
+  },
+  {
+    "id": "soup",
+    "title": "Soup",
+    "description": "Warm and simple, perfect for a cold night.",
+    "emoji": "🍲",
+    "tags": ["home", "healthy", "cheap", "comfort"]
+  },
+  {
+    "id": "fish",
+    "title": "Grilled fish",
+    "description": "Something from the sea, with lemon.",
+    "emoji": "🐟",
+    "tags": ["healthy", "fancy"],
+    "meta": { "placeQuery": "cuisine=seafood" }
+  },
+  {
+    "id": "steak",
+    "title": "Steak",
+    "description": "Medium-rare, with a glass of red.",
+    "emoji": "🥩",
+    "tags": ["fancy"],
+    "meta": { "placeQuery": "cuisine=steak_house" }
+  },
+  {
+    "id": "fried-chicken",
+    "title": "Fried chicken",
+    "description": "Crispy, salty and a little greasy.",
+    "emoji": "🍗",
+    "tags": ["american", "delivery", "comfort"],
+    "meta": { "placeQuery": "cuisine=chicken" }
+  },
+  {
+    "id": "poke-bowl",
+    "title": "Poke bowl",
+    "description": "Rice, raw fish and lots of toppings.",
+    "emoji": "🥢",
+    "tags": ["healthy", "delivery"],
+    "meta": { "placeQuery": "cuisine=poke" }
+  },
+  {
+    "id": "sandwiches",
+    "title": "Sandwiches",
+    "description": "Quick, easy, no dishes.",
+    "emoji": "🥪",
+    "tags": ["cheap", "home"]
+  },
+  {
+    "id": "ice-cream",
+    "title": "Ice cream for dinner",
+    "description": "No one has to know.",
+    "emoji": "🍨",
+    "tags": ["sweet", "cheap"],
+    "meta": { "placeQuery": "amenity=ice_cream" }
+  },
+  {
+    "id": "fondue",
+    "title": "Cheese fondue",
+    "description": "Dip bread into melted cheese. Repeat.",
+    "emoji": "🫕",
+    "tags": ["home", "fancy", "comfort"]
+  },
+  {
+    "id": "shopska",
+    "title": "Shopska salad and grill",
+    "description": "Bulgarian classic: shopska, kebapche and kyufte.",
+    "emoji": "🇧🇬",
+    "tags": ["bulgarian", "comfort"],
+    "meta": { "placeQuery": "cuisine=bulgarian" }
+  }
+]

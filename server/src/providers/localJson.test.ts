@@ -33,6 +33,7 @@ describe('filterCards', () => {
 describe.each([
   ['movies', 30],
   ['activities', 20],
+  ['food', 20],
 ] as const)('LocalJsonProvider(%s)', (deckId, minCards) => {
   const provider = new LocalJsonProvider(deckId);
 
