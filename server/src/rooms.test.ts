@@ -11,6 +11,7 @@ import {
   joinRoom,
   leaveRoom,
   normalizeRoomCode,
+  setRoomLocation,
   setRoomTags,
   nextRoundCards,
   shuffle,
@@ -131,6 +132,25 @@ describe('setRoomTags', () => {
     expect(setRoomTags(lobby(), 'p2', ['drama'])).toEqual({ ok: false, error: 'NOT_HOST' });
     expect(setRoomTags(lobby(), 'nobody', ['drama'])).toEqual({ ok: false, error: 'NOT_IN_ROOM' });
     expect(setRoomTags(swiping(), 'p1', ['drama'])).toEqual({
+      ok: false,
+      error: 'ROOM_ALREADY_STARTED',
+    });
+  });
+});
+
+describe('setRoomLocation', () => {
+  const sofia = { lat: 42.7, lon: 23.32, radiusMeters: 1000, label: 'Sofia' };
+
+  it('sets and clears the location, keeping other options', () => {
+    const room = unwrap(setRoomTags(lobby(), 'p1', ['cafe']));
+    const located = unwrap(setRoomLocation(room, 'p1', sofia));
+    expect(located.options).toEqual({ tags: ['cafe'], location: sofia });
+    expect(unwrap(setRoomLocation(located, 'p1', null)).options).toEqual({ tags: ['cafe'] });
+  });
+
+  it('only lets the host change it, and only in the lobby', () => {
+    expect(setRoomLocation(lobby(), 'p2', sofia)).toEqual({ ok: false, error: 'NOT_HOST' });
+    expect(setRoomLocation(swiping(), 'p1', sofia)).toEqual({
       ok: false,
       error: 'ROOM_ALREADY_STARTED',
     });

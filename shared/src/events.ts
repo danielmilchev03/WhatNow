@@ -1,4 +1,4 @@
-import type { DeckId, DeckOptions, ErrorCode, PublicRoom } from './types';
+import type { DeckId, DeckOptions, ErrorCode, GeoLocation, PublicRoom } from './types';
 
 export interface CreateRoomPayload {
   deckId: DeckId;
@@ -13,7 +13,9 @@ export interface JoinRoomPayload {
 
 export interface RoomOptionsPayload {
   /** Only cards with at least one of these tags are dealt. Empty means every card. */
-  tags: string[];
+  tags?: string[];
+  /** Where to look for places; null clears it. */
+  location?: GeoLocation | null;
 }
 
 export interface RejoinPayload {

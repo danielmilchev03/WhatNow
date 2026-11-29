@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { DeckId, ErrorCode, PublicRoom } from '@whatnow/shared';
+import type { DeckId, ErrorCode, GeoLocation, PublicRoom } from '@whatnow/shared';
 import { clearMatchIf } from './match';
 import { clearSession, loadSession, saveSession } from './session';
 import { socket } from './socket';
@@ -15,6 +15,8 @@ interface RoomContextValue {
   joinRoom: (code: string, name: string) => void;
   /** Host only: sets the lobby tag filter. */
   setTags: (tags: string[]) => void;
+  /** Host only: where to look for places. */
+  setLocation: (location: GeoLocation) => void;
   startRoom: () => void;
   vote: (cardId: string, like: boolean) => void;
   dismissError: () => void;
@@ -78,6 +80,7 @@ export function RoomProvider({ children }: { children: ReactNode }) {
       createRoom: (deckId, name) => socket.emit('room:create', { deckId, name }),
       joinRoom: (code, name) => socket.emit('room:join', { code, name }),
       setTags: (tags) => socket.emit('room:options', { tags }),
+      setLocation: (location) => socket.emit('room:options', { location }),
       startRoom: () => socket.emit('room:start'),
       vote: (cardId, like) => socket.emit('card:vote', { cardId, like }),
       nextRound: () => socket.emit('room:nextRound'),

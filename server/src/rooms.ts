@@ -6,6 +6,7 @@ import {
   type DeckId,
   type DeckOptions,
   type ErrorCode,
+  type GeoLocation,
   type Player,
   type PlayerProgress,
   type PublicRoom,
@@ -88,6 +89,22 @@ export function setRoomTags(room: Room, playerId: string, tags: string[]): RoomR
   if (room.status !== 'lobby') return fail('ROOM_ALREADY_STARTED');
   const options: DeckOptions = { ...room.options, tags: [...new Set(tags)] };
   if (options.tags?.length === 0) delete options.tags;
+  return ok({ ...room, options });
+}
+
+/** Host-only, lobby-only: sets or clears (null) where to look for places. */
+export function setRoomLocation(
+  room: Room,
+  playerId: string,
+  location: GeoLocation | null,
+): RoomResult {
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player) return fail('NOT_IN_ROOM');
+  if (!player.isHost) return fail('NOT_HOST');
+  if (room.status !== 'lobby') return fail('ROOM_ALREADY_STARTED');
+  const options: DeckOptions = { ...room.options };
+  if (location) options.location = location;
+  else delete options.location;
   return ok({ ...room, options });
 }
 

@@ -8,12 +8,18 @@ import type {
   ServerToClientEvents,
 } from '@whatnow/shared';
 import { createAppServer } from './app';
+import { createDefaultRegistry } from './providers';
 
 type ClientSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
 let url: string;
 const GRACE_MS = 150;
-const { httpServer, io } = createAppServer({ disconnectGraceMs: GRACE_MS });
+// External APIs are faked: no test may reach the network (the places deck prefetches).
+const offlineFetch = async () => Response.json({ elements: [] });
+const { httpServer, io } = createAppServer({
+  disconnectGraceMs: GRACE_MS,
+  registry: createDefaultRegistry({ fetch: offlineFetch }),
+});
 const clients: ClientSocket[] = [];
 
 beforeAll(async () => {
@@ -137,9 +143,32 @@ describe('socket flow', () => {
     socket.emit('room:join', { code: 'QQQQ', name: 'Ana' });
     expect((await notFound).code).toBe('ROOM_NOT_FOUND');
 
-    const unavailable = nextError(socket);
+    const created = nextState(socket);
     socket.emit('room:create', { deckId: 'places', name: 'Ana' });
-    expect((await unavailable).code).toBe('DECK_UNAVAILABLE');
+    await created;
+    const noLocation = nextError(socket);
+    socket.emit('room:start');
+    expect((await noLocation).code).toBe('LOCATION_REQUIRED');
+  });
+
+  it('lets the host set and clear a location for the places deck', async () => {
+    const host = client();
+    const created = nextState(host);
+    host.emit('room:create', { deckId: 'places', name: 'Ana' });
+    await created;
+
+    const location = { lat: 42.6977, lon: 23.3219, radiusMeters: 1000, label: 'Sofia' };
+    const withLocation = nextState(host, (r) => r.options.location !== undefined);
+    host.emit('room:options', { location });
+    expect((await withLocation).options.location).toEqual(location);
+
+    const cleared = nextState(host, (r) => r.options.location === undefined);
+    host.emit('room:options', { location: null });
+    await cleared;
+
+    const invalid = nextError(host);
+    host.emit('room:options', { location: { lat: 500, lon: 0, radiusMeters: 1000 } });
+    expect((await invalid).code).toBe('INVALID_PAYLOAD');
   });
 
   it('only lets the host start', async () => {
@@ -344,8 +373,19 @@ describe('GET /api/decks/:deckId/tags', () => {
     expect([...tags].sort()).toEqual(tags);
   });
 
-  it('returns 404 for unknown or unavailable decks', async () => {
+  it('returns 404 for unknown decks', async () => {
     expect((await fetch(`${url}/api/decks/nope/tags`)).status).toBe(404);
-    expect((await fetch(`${url}/api/decks/places/tags`)).status).toBe(404);
+  });
+
+  it('lists place categories without any network call', async () => {
+    const res = await fetch(`${url}/api/decks/places/tags`);
+    expect(await res.json()).toEqual(['restaurant', 'cafe', 'bar', 'cinema', 'park']);
+  });
+});
+
+describe('GET /api/geocode', () => {
+  it('rejects missing or too short queries', async () => {
+    expect((await fetch(`${url}/api/geocode`)).status).toBe(400);
+    expect((await fetch(`${url}/api/geocode?q=a`)).status).toBe(400);
   });
 });
