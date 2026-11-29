@@ -91,5 +91,11 @@
       "outdoor": "🌳 Outdoor",
       "both": "🏠🌳 Indoor or outdoor"
     }
+  },
+  "share": {
+    "text": "Tonight: {{picks}} 🎉",
+    "button": "Share the result",
+    "copied": "Copied!",
+    "copyFailed": "Couldn't copy automatically. Copy this text:"
   }
 }
