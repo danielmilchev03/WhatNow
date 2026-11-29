@@ -1,5 +1,6 @@
 import { LocalJsonProvider } from './localJson';
 import { ProviderRegistry } from './registry';
+import { FoursquarePlacesProvider } from './foursquare';
 import { OverpassPlacesProvider } from './places';
 import { TmdbClient, TmdbDiscoverProvider, type FetchFn } from './tmdb';
 
@@ -12,13 +13,16 @@ export interface RegistryOptions {
   overpassUrl?: string;
   /** Sent to OpenStreetMap services, as their usage policies require. */
   userAgent?: string;
+  /** "foursquare" puts Foursquare in front of OpenStreetMap for the places deck. */
+  placesProvider?: 'osm' | 'foursquare';
+  foursquareApiKey?: string;
   fetch?: FetchFn;
 }
 
 /** API-backed providers first; local JSON last, as the always-available fallback. */
 export function createDefaultRegistry(options: RegistryOptions = {}): ProviderRegistry {
   const tmdb = new TmdbClient({ apiKey: options.tmdbApiKey, fetch: options.fetch });
-  return new ProviderRegistry()
+  const registry = new ProviderRegistry()
     .register(
       new TmdbDiscoverProvider(tmdb, {
         deckId: 'movies',
@@ -38,17 +42,23 @@ export function createDefaultRegistry(options: RegistryOptions = {}): ProviderRe
     )
     .register(new LocalJsonProvider('tv'))
     .register(new LocalJsonProvider('activities'))
-    .register(new LocalJsonProvider('food'))
-    .register(
-      new OverpassPlacesProvider({
-        url: options.overpassUrl ?? 'https://overpass-api.de/api/interpreter',
-        userAgent: options.userAgent ?? 'WhatNow/0.1',
-        fetch: options.fetch,
-      }),
+    .register(new LocalJsonProvider('food'));
+  if (options.placesProvider === 'foursquare') {
+    registry.register(
+      new FoursquarePlacesProvider({ apiKey: options.foursquareApiKey, fetch: options.fetch }),
     );
+  }
+  return registry.register(
+    new OverpassPlacesProvider({
+      url: options.overpassUrl ?? 'https://overpass-api.de/api/interpreter',
+      userAgent: options.userAgent ?? 'WhatNow/0.1',
+      fetch: options.fetch,
+    }),
+  );
 }
 
 export { LocalJsonProvider, collectTags, filterCards } from './localJson';
 export { ProviderRegistry } from './registry';
+export { FoursquarePlacesProvider } from './foursquare';
 export { OverpassPlacesProvider } from './places';
 export { TmdbClient, TmdbDiscoverProvider } from './tmdb';

@@ -21,4 +21,6 @@ export const config = {
   tmdbApiKey: env('TMDB_API_KEY'),
   overpassUrl: env('OVERPASS_URL') ?? 'https://overpass-api.de/api/interpreter',
   userAgent: env('APP_USER_AGENT') ?? 'WhatNow/0.1',
-};
+  placesProvider: env('PLACES_PROVIDER') === 'foursquare' ? 'foursquare' : 'osm',
+  foursquareApiKey: env('FOURSQUARE_API_KEY'),
+} as const;

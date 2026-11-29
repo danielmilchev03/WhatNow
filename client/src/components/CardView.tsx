@@ -30,6 +30,9 @@ export function CardView({ card }: { card: Card }) {
       {card.source === 'osm' && (
         <p className="text-xs text-gray-500 dark:text-gray-400">{t('attribution.osm')}</p>
       )}
+      {card.source === 'foursquare' && (
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('attribution.foursquare')}</p>
+      )}
       {typeof card.meta?.watchProviders === 'string' && (
         <p className="text-xs text-gray-500 dark:text-gray-400">{t('card.justWatchCredit')}</p>
       )}

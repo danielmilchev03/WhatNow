@@ -44,6 +44,17 @@ export function AboutScreen({ onClose }: { onClose: () => void }) {
           </a>
           <p>{t('about.osm')}</p>
         </div>
+        <div className="flex flex-col gap-1 rounded-xl border p-4 text-sm">
+          <a
+            href="https://foursquare.com/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-semibold underline"
+          >
+            {t('attribution.foursquare')}
+          </a>
+          <p>{t('about.foursquare')}</p>
+        </div>
       </section>
 
       <button type="button" onClick={onClose} className="rounded-lg border p-3">

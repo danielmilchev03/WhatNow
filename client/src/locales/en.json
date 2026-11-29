@@ -146,13 +146,15 @@
     "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "close": "Back",
     "justWatch": "Where-to-watch data is provided by",
-    "osm": "Nearby places come from OpenStreetMap, available under the Open Database License."
+    "osm": "Nearby places come from OpenStreetMap, available under the Open Database License.",
+    "foursquare": "When the server is set up for it, nearby places come from Foursquare instead."
   },
   "distance": {
     "meters": "{{count}} m",
     "km": "{{count}} km"
   },
   "attribution": {
-    "osm": "© OpenStreetMap contributors"
+    "osm": "© OpenStreetMap contributors",
+    "foursquare": "Powered by Foursquare"
   }
 }
