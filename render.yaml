@@ -1,0 +1,23 @@
+# Render Blueprint: one web service that serves the API, Socket.IO and the built client.
+# Rooms live in memory, so keep it at a single instance.
+services:
+  - type: web
+    name: whatnow
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: REGION
+        value: BG
+      # Optional. Set these in the Render dashboard; they are never committed.
+      - key: TMDB_API_KEY
+        sync: false
+      - key: APP_USER_AGENT
+        sync: false
+      - key: PLACES_PROVIDER
+        value: osm
+      - key: FOURSQUARE_API_KEY
+        sync: false

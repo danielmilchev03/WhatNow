@@ -36,7 +36,22 @@ app through the "Network" URL, not `localhost`.
 
 Optional settings: copy `.env.example` to `.env`. Every value is documented there.
 
-## Architecture
+## Deploy (Render)
+
+The repo includes a [Render Blueprint](render.yaml): a single Node web service that builds the
+client and server and serves both, plus Socket.IO, on one URL.
+
+1. In Render: **New → Blueprint**, connect this GitHub repo, and apply `render.yaml`.
+2. Fill in the optional secrets it asks for (`TMDB_API_KEY`, `APP_USER_AGENT`,
+   `FOURSQUARE_API_KEY`), or leave them empty: the app works without any keys.
+3. Open the `.onrender.com` URL. Pushes to `main` redeploy automatically.
+
+Notes:
+
+- Rooms are kept in memory, so run **one instance**. A redeploy or restart ends open rooms.
+- On the free plan the service sleeps after ~15 minutes without traffic, and the first visit
+  takes up to a minute to wake it. For a live event, open it a few minutes early or use a paid
+  instance.
 
 npm workspaces monorepo, TypeScript everywhere:
 
