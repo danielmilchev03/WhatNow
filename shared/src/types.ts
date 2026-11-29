@@ -1,7 +1,8 @@
-export type DeckId = 'movies' | 'activities' | 'places' | 'food';
+export type DeckId = 'movies' | 'tv' | 'activities' | 'places' | 'food';
 
 export const DECK_IDS = [
   'movies',
+  'tv',
   'activities',
   'places',
   'food',

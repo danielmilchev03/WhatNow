@@ -214,3 +214,35 @@ describe('mapWithConcurrency', () => {
     expect(peak).toBe(2);
   });
 });
+
+describe('TV shows', () => {
+  it('uses discover/tv, the TV genre list and show names', async () => {
+    const fetchFn = vi.fn<FetchFn>(async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname.endsWith('/genre/tv/list')) {
+        return Response.json({ genres: [{ id: 10759, name: 'Action & Adventure' }] });
+      }
+      expect(pathname).toBe('/3/discover/tv');
+      return Response.json({
+        results: [
+          { id: 1399, name: 'Game of Thrones', first_air_date: '2011-04-17', genre_ids: [10759] },
+        ],
+      });
+    });
+    const tv = new TmdbDiscoverProvider(new TmdbClient({ apiKey: 'abc123', fetch: fetchFn }), {
+      deckId: 'tv',
+      media: 'tv',
+      emoji: '📺',
+      pages: 1,
+    });
+    const [card] = await tv.getCards({ tags: ['action-and-adventure'] });
+    expect(card).toMatchObject({
+      id: 'tmdb-tv-1399',
+      title: 'Game of Thrones',
+      subtitle: '2011 · Action & Adventure',
+      emoji: '📺',
+      tags: ['action-and-adventure'],
+      link: 'https://www.themoviedb.org/tv/1399',
+    });
+  });
+});
