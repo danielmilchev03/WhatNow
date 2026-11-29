@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import type { PublicRoom } from '@whatnow/shared';
 import { useRoom } from '../room';
+import { ShareResult } from '../components/ShareResult';
 import { nextRoundCardIds } from '../rounds';
+import { sharedPicks } from '../share';
 
 export function ResultsScreen({ room }: { room: PublicRoom }) {
   const { t } = useTranslation();
@@ -71,6 +73,8 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
           </ul>
         </section>
       )}
+
+      {done && sharedPicks(room).length > 0 && <ShareResult picks={sharedPicks(room)} />}
 
       {done && candidates.length >= 2 && (
         <div className="flex flex-col gap-1">
