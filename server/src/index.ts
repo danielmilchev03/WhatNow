@@ -8,6 +8,8 @@ const registry = createDefaultRegistry({
   region: config.region,
   overpassUrl: config.overpassUrl,
   userAgent: config.userAgent,
+  placesProvider: config.placesProvider,
+  foursquareApiKey: config.foursquareApiKey,
 });
 const geocoder = new Geocoder({ userAgent: config.userAgent });
 const { httpServer } = createAppServer({ registry, geocoder });
