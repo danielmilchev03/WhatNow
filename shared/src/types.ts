@@ -28,10 +28,21 @@ export interface Card {
   source: CardSource;
 }
 
+export interface GeoLocation {
+  lat: number;
+  lon: number;
+  radiusMeters: number;
+  /** Shown to the other players, e.g. "Sofia, Bulgaria". Missing for "my location". */
+  label?: string;
+}
+
+/** Decks that need a location before they can start. */
+export const LOCATION_DECKS: readonly DeckId[] = ['places'];
+
 export interface DeckOptions {
   /** Filter by genre/category: a card is kept if it has at least one of these tags. */
   tags?: string[];
-  location?: { lat: number; lon: number; radiusMeters: number };
+  location?: GeoLocation;
   /** e.g. "BG" for watch providers. */
   region?: string;
   limit?: number;
@@ -134,6 +145,8 @@ export const ERROR_CODES = [
   'SESSION_EXPIRED',
   'ROUND_NOT_FINISHED',
   'NOTHING_TO_NARROW',
+  'LOCATION_REQUIRED',
+  'PROVIDER_FAILED',
   'INTERNAL',
 ] as const;
 

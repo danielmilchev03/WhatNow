@@ -3,8 +3,8 @@
 Decide **what to do together** by swiping cards, Tinder-style. Everyone in a room swipes the same
 cards, and when **everyone** likes the same card, it's a match.
 
-Decks: 🎬 what to watch, 🌆 what to do. Coming later: 📍 where to go (real places nearby) and 🍕 what
-to eat.
+Decks: 🎬 what to watch, 📺 what to binge, 🌆 what to do, 🍕 what to eat and 📍 where to go (real
+places nearby, from OpenStreetMap).
 
 It runs with **no accounts and no API keys**. External data sources are optional and switch on only
 when their key is set in `.env`.
@@ -63,7 +63,7 @@ built client. Either way the browser talks to one origin, so there is no CORS se
 | Local JSON (`data/decks/`)                                            | Movies and activities               | Active                     | Hand-written for this project                                                                              |
 | [TMDB](https://www.themoviedb.org/)                                   | Movies, TV, posters, where to watch | Active with `TMDB_API_KEY` | "This product uses the TMDB API but is not endorsed or certified by TMDB.", with the TMDB logo, in the app |
 | [JustWatch](https://www.justwatch.com/) (via TMDB)                    | Streaming availability              | Planned                    | Credited next to watch-provider data, as TMDB requires                                                     |
-| [OpenStreetMap](https://www.openstreetmap.org/) (Overpass, Nominatim) | Nearby places                       | Planned                    | "© OpenStreetMap contributors" (ODbL), shown on the places deck                                            |
+| [OpenStreetMap](https://www.openstreetmap.org/) (Overpass, Nominatim) | Nearby places                       | Active (no key needed)     | "© OpenStreetMap contributors" (ODbL), shown on the places deck                                            |
 
 Movie titles and descriptions in the local deck are short summaries written for this project.
 

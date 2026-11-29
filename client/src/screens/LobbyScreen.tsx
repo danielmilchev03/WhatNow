@@ -1,13 +1,21 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { PublicRoom } from '@whatnow/shared';
+import { LOCATION_DECKS, type PublicRoom } from '@whatnow/shared';
 import { InviteShare } from '../components/InviteShare';
+import { LocationPicker } from '../components/LocationPicker';
 import { TagFilter } from '../components/TagFilter';
 import { useRoom } from '../room';
 
 export function LobbyScreen({ room }: { room: PublicRoom }) {
   const { t } = useTranslation();
-  const { startRoom, leaveRoom, setTags } = useRoom();
+  const { startRoom, leaveRoom, setTags, setLocation, errorSeq } = useRoom();
+  // Loading cards can take a while (e.g. OpenStreetMap), so the button shows it's working
+  // until the room starts or the next error arrives.
+  const [startedAtErrorSeq, setStartedAtErrorSeq] = useState<number | null>(null);
+  const starting = startedAtErrorSeq === errorSeq;
   const isHost = room.players.some((p) => p.id === room.selfId && p.isHost);
+  const needsLocation = LOCATION_DECKS.includes(room.deckId);
+  const canStart = !needsLocation || room.options.location !== undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -32,6 +40,10 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
         </ul>
       </section>
 
+      {needsLocation && (
+        <LocationPicker location={room.options.location} editable={isHost} onChange={setLocation} />
+      )}
+
       <TagFilter
         deckId={room.deckId}
         selected={room.options.tags ?? []}
@@ -42,13 +54,27 @@ export function LobbyScreen({ room }: { room: PublicRoom }) {
       {isHost ? (
         <button
           type="button"
-          onClick={startRoom}
-          className="rounded-lg bg-rose-600 p-3 font-semibold text-white"
+          onClick={() => {
+            setStartedAtErrorSeq(errorSeq);
+            startRoom();
+          }}
+          disabled={!canStart || starting}
+          className="rounded-lg bg-rose-600 p-3 font-semibold text-white disabled:opacity-50"
         >
-          {t('lobby.startButton')}
+          {starting
+            ? t('lobby.loadingCards')
+            : canStart
+              ? t('lobby.startButton')
+              : t('lobby.location.needed')}
         </button>
       ) : (
         <p className="text-center text-gray-500 dark:text-gray-400">{t('lobby.waitingForHost')}</p>
+      )}
+
+      {needsLocation && (
+        <p className="text-center text-xs text-gray-500 dark:text-gray-400">
+          {t('attribution.osm')}
+        </p>
       )}
 
       <button

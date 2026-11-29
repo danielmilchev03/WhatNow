@@ -1,4 +1,5 @@
 import { PRICE_LEVELS, SETTINGS, type Card } from '@whatnow/shared';
+import { formatDistance } from './distance';
 
 /** A short fact shown on a card, as an i18n key plus its interpolation values. */
 export interface CardFact {
@@ -9,10 +10,15 @@ export interface CardFact {
 const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is T =>
   typeof value === 'string' && (list as readonly string[]).includes(value);
 
-/** Turns the well-known `meta` keys (durationMinutes, rating, watchProviders, price, setting) into facts. */
+/** Turns well-known `meta` keys (distance, duration, rating, watch providers, price, setting) into facts. */
 export function cardFacts(meta: Card['meta']): CardFact[] {
   if (!meta) return [];
   const facts: CardFact[] = [];
+
+  if (typeof meta.distanceMeters === 'number') {
+    const [key, values] = formatDistance(meta.distanceMeters, 'card.distance');
+    facts.push({ key, values });
+  }
 
   const minutes = meta.durationMinutes;
   if (typeof minutes === 'number' && minutes > 0) {

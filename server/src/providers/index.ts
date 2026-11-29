@@ -1,5 +1,6 @@
 import { LocalJsonProvider } from './localJson';
 import { ProviderRegistry } from './registry';
+import { OverpassPlacesProvider } from './places';
 import { TmdbClient, TmdbDiscoverProvider, type FetchFn } from './tmdb';
 
 export interface RegistryOptions {
@@ -7,6 +8,10 @@ export interface RegistryOptions {
   tmdbApiKey?: string;
   /** Country for "where to watch" on TMDB cards. */
   region?: string;
+  /** Overpass API endpoint for the places deck. */
+  overpassUrl?: string;
+  /** Sent to OpenStreetMap services, as their usage policies require. */
+  userAgent?: string;
   fetch?: FetchFn;
 }
 
@@ -33,9 +38,17 @@ export function createDefaultRegistry(options: RegistryOptions = {}): ProviderRe
     )
     .register(new LocalJsonProvider('tv'))
     .register(new LocalJsonProvider('activities'))
-    .register(new LocalJsonProvider('food'));
+    .register(new LocalJsonProvider('food'))
+    .register(
+      new OverpassPlacesProvider({
+        url: options.overpassUrl ?? 'https://overpass-api.de/api/interpreter',
+        userAgent: options.userAgent ?? 'WhatNow/0.1',
+        fetch: options.fetch,
+      }),
+    );
 }
 
 export { LocalJsonProvider, collectTags, filterCards } from './localJson';
 export { ProviderRegistry } from './registry';
+export { OverpassPlacesProvider } from './places';
 export { TmdbClient, TmdbDiscoverProvider } from './tmdb';

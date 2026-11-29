@@ -4,13 +4,14 @@ import { join } from 'node:path';
 import express from 'express';
 import { DECK_IDS, type DeckId } from '@whatnow/shared';
 import { Server } from 'socket.io';
+import { Geocoder } from './geocode';
 import { CLIENT_DIST_DIR } from './paths';
 import { createDefaultRegistry } from './providers';
 import { attachSocketHandlers, type SocketDeps, type TypedServer } from './socket';
 import { RoomStore } from './store';
 
 /** Everything is optional; tests pass short timings or their own registry/store. */
-export type AppDeps = Partial<SocketDeps>;
+export type AppDeps = Partial<SocketDeps> & { geocoder?: Geocoder };
 
 /**
  * HTTP + Socket.IO on one origin. In production Express also serves the built client,
@@ -19,6 +20,7 @@ export type AppDeps = Partial<SocketDeps>;
 export function createAppServer(deps: AppDeps = {}): { httpServer: HttpServer; io: TypedServer } {
   const registry = deps.registry ?? createDefaultRegistry();
   const store = deps.store ?? new RoomStore();
+  const geocoder = deps.geocoder ?? new Geocoder({ userAgent: 'WhatNow/0.1' });
 
   const app = express();
   app.disable('x-powered-by');
@@ -29,6 +31,22 @@ export function createAppServer(deps: AppDeps = {}): { httpServer: HttpServer; i
 
   app.get('/api/decks', (_req, res) => {
     res.json(registry.list());
+  });
+
+  /** City or address -> coordinates, for the places deck when the host doesn't share a location. */
+  app.get('/api/geocode', async (req, res, next) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (q.length < 2 || q.length > 100) {
+      res.status(400).json({ code: 'INVALID_PAYLOAD' });
+      return;
+    }
+    try {
+      const result = await geocoder.geocode(q);
+      if (result) res.json(result);
+      else res.status(404).json({ code: 'PLACE_NOT_FOUND' });
+    } catch (err) {
+      next(err);
+    }
   });
 
   /** Tags the host can filter by in the lobby. */

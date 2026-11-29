@@ -6,15 +6,16 @@ import { DECK_IDS, PLAYER_NAME_MAX_LENGTH, ROOM_CODE_LENGTH } from '@whatnow/sha
 
 const name = z.string().trim().min(1).max(PLAYER_NAME_MAX_LENGTH);
 
+const location = z.object({
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  radiusMeters: z.number().min(100).max(20_000),
+  label: z.string().trim().min(1).max(200).optional(),
+});
+
 const deckOptions = z.object({
   tags: z.array(z.string().max(50)).max(50).optional(),
-  location: z
-    .object({
-      lat: z.number().min(-90).max(90),
-      lon: z.number().min(-180).max(180),
-      radiusMeters: z.number().positive().max(50_000),
-    })
-    .optional(),
+  location: location.optional(),
   region: z.string().length(2).optional(),
   limit: z.number().int().positive().max(200).optional(),
 });
@@ -36,7 +37,8 @@ export const rejoinSchema = z.object({
 });
 
 export const roomOptionsSchema = z.object({
-  tags: z.array(z.string().min(1).max(50)).max(50),
+  tags: z.array(z.string().min(1).max(50)).max(50).optional(),
+  location: location.nullable().optional(),
 });
 
 export const voteSchema = z.object({

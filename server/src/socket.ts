@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { Server, Socket } from 'socket.io';
 import type { ZodType } from 'zod';
-import type { ClientToServerEvents, ErrorCode, ServerToClientEvents } from '@whatnow/shared';
+import {
+  LOCATION_DECKS,
+  type ClientToServerEvents,
+  type ErrorCode,
+  type ServerToClientEvents,
+} from '@whatnow/shared';
 import type { ProviderRegistry } from './providers';
 import {
   castVote,
@@ -10,6 +15,7 @@ import {
   joinRoom,
   leaveRoom,
   normalizeRoomCode,
+  setRoomLocation,
   setRoomTags,
   shuffle,
   startNextRound,
@@ -223,20 +229,43 @@ export function attachSocketHandlers(
       broadcastRoom(code);
     });
 
-    on('room:options', roomOptionsSchema, ({ tags }) => {
+    on('room:options', roomOptionsSchema, ({ tags, location }) => {
       const ctx = currentRoom();
       if (!ctx) return;
-      const result = setRoomTags(ctx.room, ctx.playerId, tags);
-      if (!result.ok) return sendError(socket, result.error);
-      store.set(result.value);
-      broadcastRoom(ctx.room.code);
+      let room = ctx.room;
+      if (tags !== undefined) {
+        const result = setRoomTags(room, ctx.playerId, tags);
+        if (!result.ok) return sendError(socket, result.error);
+        room = result.value;
+      }
+      if (location !== undefined) {
+        const result = setRoomLocation(room, ctx.playerId, location);
+        if (!result.ok) return sendError(socket, result.error);
+        room = result.value;
+        // Warm the cache while the host invites people: some sources (Overpass) are slow.
+        if (location) registry.getCards(room.deckId, { location }).catch(() => undefined);
+      }
+      store.set(room);
+      broadcastRoom(room.code);
     });
 
     on('room:start', null, async () => {
       const ctx = currentRoom();
       if (!ctx) return;
-      if (!registry.get(ctx.room.deckId)) return sendError(socket, 'DECK_UNAVAILABLE');
-      const cards = shuffle(await registry.getCards(ctx.room.deckId, ctx.room.options));
+      const { deckId, options } = ctx.room;
+      if (!registry.get(deckId)) return sendError(socket, 'DECK_UNAVAILABLE');
+      if (LOCATION_DECKS.includes(deckId) && !options.location) {
+        return sendError(socket, 'LOCATION_REQUIRED');
+      }
+      let cards;
+      try {
+        cards = await registry.getCards(deckId, options);
+      } catch (err) {
+        console.error(`[socket] loading ${deckId} cards failed`, err);
+        return sendError(socket, 'PROVIDER_FAILED');
+      }
+      // Places stay nearest-first; every other deck is shuffled.
+      if (!LOCATION_DECKS.includes(deckId)) cards = shuffle(cards);
 
       // Re-read after the await: the room may have changed while cards were loading.
       const room = store.get(ctx.room.code);

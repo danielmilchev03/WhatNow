@@ -34,6 +34,14 @@ describe('cardFacts', () => {
     );
   });
 
+  it('shows the distance first', () => {
+    expect(cardFacts({ rating: 8, distanceMeters: 1234 })[0]).toEqual({
+      key: 'card.distance.km',
+      values: { count: 1.2 },
+    });
+    expect(en.card.distance.meters).toBeTruthy();
+  });
+
   it('shows a rating with one decimal', () => {
     expect(cardFacts({ rating: 8 })).toEqual([{ key: 'card.rating', values: { rating: '8.0' } }]);
   });

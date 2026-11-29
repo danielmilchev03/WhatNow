@@ -43,7 +43,24 @@
     "qrAlt": "QR code that opens this room",
     "filtersTitle": "Filters",
     "filtersHint": "Only cards with at least one selected tag are dealt. Pick none for everything.",
-    "filtersAll": "Everything"
+    "filtersAll": "Everything",
+    "location": {
+      "title": "Where?",
+      "near": "Near {{place}} · within {{radius}}",
+      "hostLocation": "the host's location",
+      "waitingForHost": "Waiting for the host to pick a location…",
+      "useMine": "📍 Use my location",
+      "locating": "Finding you…",
+      "cityLabel": "City or address",
+      "cityPlaceholder": "or type a city, e.g. Sofia",
+      "search": "Find",
+      "radius": "Within",
+      "needed": "Pick a location to start",
+      "denied": "Location access was blocked. Type a city instead.",
+      "notFound": "Couldn't find that place. Try another name.",
+      "failed": "Couldn't get a location. Type a city instead."
+    },
+    "loadingCards": "Loading cards…"
   },
   "swipe": {
     "progress": "{{current}} / {{total}}",
@@ -85,7 +102,9 @@
     "INTERNAL": "Something went wrong on our side. Please try again.",
     "SESSION_EXPIRED": "Your previous room isn't available any more.",
     "ROUND_NOT_FINISHED": "Wait until everyone has finished this round.",
-    "NOTHING_TO_NARROW": "There's nothing left to narrow down."
+    "NOTHING_TO_NARROW": "There's nothing left to narrow down.",
+    "LOCATION_REQUIRED": "Pick a location first.",
+    "PROVIDER_FAILED": "Couldn't load cards right now. Please try again in a moment."
   },
   "card": {
     "durationMinutes": "⏱ {{count}} min",
@@ -98,7 +117,11 @@
     },
     "rating": "⭐ {{rating}}",
     "watchOn": "📺 {{providers}}",
-    "justWatchCredit": "Streaming data: JustWatch"
+    "justWatchCredit": "Streaming data: JustWatch",
+    "distance": {
+      "meters": "📍 {{count}} m",
+      "km": "📍 {{count}} km"
+    }
   },
   "share": {
     "text": "Tonight: {{picks}} 🎉",
@@ -119,6 +142,14 @@
     "tmdbName": "The Movie Database (TMDB)",
     "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "close": "Back",
-    "justWatch": "Where-to-watch data is provided by"
+    "justWatch": "Where-to-watch data is provided by",
+    "osm": "Nearby places come from OpenStreetMap, available under the Open Database License."
+  },
+  "distance": {
+    "meters": "{{count}} m",
+    "km": "{{count}} km"
+  },
+  "attribution": {
+    "osm": "© OpenStreetMap contributors"
   }
 }
