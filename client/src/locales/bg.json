@@ -1,0 +1,185 @@
+{
+  "app": {
+    "name": "WhatNow?"
+  },
+  "common": {
+    "dismiss": "Затвори",
+    "leave": "Напусни стаята"
+  },
+  "decks": {
+    "movies": "🎬 Какво да гледаме",
+    "tv": "📺 Какъв сериал да гледаме",
+    "activities": "🌆 Какво да правим",
+    "places": "📍 Къде да отидем",
+    "food": "🍕 Какво да ядем",
+    "custom": "✏️ Нашите идеи"
+  },
+  "home": {
+    "nameLabel": "Твоето име",
+    "namePlaceholder": "напр. Ана",
+    "createTitle": "Нова стая",
+    "deckLabel": "Избери тесте",
+    "createButton": "Създай стая",
+    "joinTitle": "Влез при приятел",
+    "codeLabel": "Код на стаята",
+    "codePlaceholder": "КОД",
+    "joinButton": "Влез с код",
+    "deckUnavailable": {
+      "MISSING_API_KEY": "Не е налично: това тесте изисква API ключ на сървъра.",
+      "NO_PROVIDER": "В момента не е налично."
+    },
+    "combo": "🌙 Комбо вечер"
+  },
+  "lobby": {
+    "codeLabel": "Код на стаята",
+    "players_one": "{{count}} играч",
+    "players_other": "{{count}} играчи",
+    "host": "домакин",
+    "you": "ти",
+    "startButton": "Старт",
+    "waitingForHost": "Чакаме домакина да започне…",
+    "inviteTitle": "Покани приятели",
+    "copyLink": "Копирай линка",
+    "linkCopied": "Линкът е копиран!",
+    "copyFailed": "Не успяхме да копираме автоматично. Копирай линка отдолу:",
+    "qrAlt": "QR код, който отваря тази стая",
+    "filtersTitle": "Филтри",
+    "filtersHint": "Раздават се само карти с поне един от избраните етикети. Без избор – всички карти.",
+    "filtersAll": "Всичко",
+    "location": {
+      "title": "Къде?",
+      "near": "Около {{place}} · до {{radius}}",
+      "hostLocation": "местоположението на домакина",
+      "waitingForHost": "Чакаме домакина да избере място…",
+      "useMine": "📍 Използвай моето местоположение",
+      "locating": "Търсим те…",
+      "cityLabel": "Град или адрес",
+      "cityPlaceholder": "или напиши град, напр. София",
+      "search": "Търси",
+      "radius": "До",
+      "needed": "Избери място, за да започнете",
+      "denied": "Достъпът до местоположението е блокиран. Напиши град.",
+      "notFound": "Не намерихме това място. Опитай с друго име.",
+      "failed": "Не успяхме да вземем местоположението. Напиши град."
+    },
+    "loadingCards": "Зареждаме картите…",
+    "lookingFor": "Търсим: {{place}} наблизо",
+    "custom": {
+      "title": "Вашите карти",
+      "hint": "Добавете вариантите, между които избирате – по един на карта.",
+      "placeholder": "напр. Суши в Канпай",
+      "label": "Нова карта",
+      "add": "Добави",
+      "remove": "Премахни {{title}}",
+      "empty": "Още няма карти.",
+      "waitingForHost": "Домакинът добавя карти…",
+      "needed": "Добавете поне 2 карти, за да започнете"
+    }
+  },
+  "swipe": {
+    "progress": "{{current}} / {{total}}",
+    "like": "Харесвам",
+    "nope": "Не",
+    "othersProgress": "Докъде са всички",
+    "playerProgress": "{{name}} {{voted}}/{{total}}",
+    "playerDone": "{{name}} приключи"
+  },
+  "match": {
+    "title": "Съвпадение!",
+    "dismissHint": "Докосни, за да продължиш"
+  },
+  "results": {
+    "title": "Вашите съвпадения",
+    "waitingForOthers": "Готов си! Чакаме останалите да приключат…",
+    "noMatches": "Още няма съвпадения.",
+    "almostTitle": "Почти съвпадения",
+    "almostLikes": "Харесано от {{likes}} от {{total}}",
+    "backHome": "Към началото",
+    "nextRound": "Още един рунд",
+    "nextRoundHint": "Гласувайте отново само за тези {{count}} карти, за да изберете една.",
+    "waitingForHost": "Чакаме домакина…",
+    "winnerTitle": "🏆 Изборът за тази вечер",
+    "roundLabel": "Рунд {{round}}",
+    "findNearby": "📍 Намери наблизо"
+  },
+  "errors": {
+    "INVALID_PAYLOAD": "Нещо в заявката не беше наред. Опитай отново.",
+    "ROOM_NOT_FOUND": "Няма стая с този код.",
+    "ROOM_ALREADY_STARTED": "Тази стая вече е започнала.",
+    "NOT_IN_ROOM": "Не си в стая.",
+    "NOT_HOST": "Само домакинът може да направи това.",
+    "NOT_SWIPING": "В момента не се гласува в стаята.",
+    "NAME_TAKEN": "Някой в стаята вече е с това име.",
+    "UNKNOWN_CARD": "Тази карта не е в стаята.",
+    "ALREADY_VOTED": "Вече гласува за тази карта.",
+    "DECK_UNAVAILABLE": "Това тесте в момента не е налично.",
+    "NO_CARDS": "Няма карти, които да отговарят на филтрите.",
+    "INTERNAL": "Нещо се обърка при нас. Опитай отново.",
+    "SESSION_EXPIRED": "Предишната ти стая вече не е налична.",
+    "ROUND_NOT_FINISHED": "Изчакай всички да приключат този рунд.",
+    "NOTHING_TO_NARROW": "Няма какво повече да стесняваме.",
+    "LOCATION_REQUIRED": "Първо избери място.",
+    "PROVIDER_FAILED": "Не успяхме да заредим картите. Опитай пак след малко.",
+    "NO_PLACE_FOR_CARD": "За тази карта няма място, което да потърсим.",
+    "NOT_A_COMBO": "Тази стая не играе комбо вечер."
+  },
+  "card": {
+    "durationMinutes": "⏱ {{count}} мин",
+    "durationHours": "⏱ {{count}} ч",
+    "price": "💰 {{price}}",
+    "setting": {
+      "indoor": "🏠 На закрито",
+      "outdoor": "🌳 На открито",
+      "both": "🏠🌳 На закрито или открито"
+    },
+    "rating": "⭐ {{rating}}",
+    "watchOn": "📺 {{providers}}",
+    "justWatchCredit": "Данни за стрийминг: JustWatch",
+    "distance": {
+      "meters": "📍 {{count}} м",
+      "km": "📍 {{count}} км"
+    }
+  },
+  "share": {
+    "text": "Тази вечер: {{picks}} 🎉",
+    "button": "Сподели резултата",
+    "copied": "Копирано!",
+    "copyFailed": "Не успяхме да копираме автоматично. Копирай този текст:"
+  },
+  "theme": {
+    "toDark": "Тъмен режим",
+    "toLight": "Светъл режим"
+  },
+  "about": {
+    "link": "За приложението",
+    "title": "За WhatNow?",
+    "intro": "Плъзгайте карти заедно с приятели. Когато всички харесат една и съща карта, имате съвпадение.",
+    "sourcesTitle": "Източници на данни",
+    "local": "Занимания, храна и офлайн списъкът с филми са написани за това приложение.",
+    "tmdbName": "The Movie Database (TMDB)",
+    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "close": "Назад",
+    "justWatch": "Данните къде да гледате се предоставят от",
+    "osm": "Местата наблизо идват от OpenStreetMap, достъпни под лиценза Open Database License.",
+    "foursquare": "Когато сървърът е настроен така, местата наблизо идват от Foursquare."
+  },
+  "distance": {
+    "meters": "{{count}} м",
+    "km": "{{count}} км"
+  },
+  "attribution": {
+    "osm": "© OpenStreetMap contributors",
+    "foursquare": "Powered by Foursquare"
+  },
+  "combo": {
+    "step": "🌙 Стъпка {{step}} от {{total}} · {{deck}}",
+    "choose": "Избери това",
+    "chooseHint": "Изберете едно, за да продължите към {{deck}}.",
+    "chooseLastHint": "Изберете едно, за да завършите плана.",
+    "planTitle": "🌙 Планът за тази вечер"
+  },
+  "language": {
+    "switchTo": "Switch to English",
+    "label": "EN"
+  }
+}

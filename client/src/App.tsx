@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { AboutScreen } from './components/AboutScreen';
 import { MatchOverlay } from './components/MatchOverlay';
+import { LanguageSwitcher } from './components/LanguageSwitcher';
 import { ThemeToggle } from './components/ThemeToggle';
 import { useRoom } from './room';
 import { HomeScreen } from './screens/HomeScreen';
@@ -49,7 +50,8 @@ export function App() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col p-4">
       <header className="mb-4 grid grid-cols-[2.5rem_1fr_2.5rem] items-center">
-        <h1 className="col-start-2 text-center text-2xl font-bold">{t('app.name')}</h1>
+        <LanguageSwitcher />
+        <h1 className="text-center text-2xl font-bold">{t('app.name')}</h1>
         <ThemeToggle />
       </header>
       <ErrorBanner />

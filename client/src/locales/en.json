@@ -177,5 +177,9 @@
     "chooseHint": "Choose one to move on to {{deck}}.",
     "chooseLastHint": "Choose one to finish the plan.",
     "planTitle": "🌙 The plan for tonight"
+  },
+  "language": {
+    "switchTo": "Превключи на български",
+    "label": "БГ"
   }
 }
