@@ -1,10 +1,16 @@
 import { useTranslation } from 'react-i18next';
 import type { PublicRoom } from '@whatnow/shared';
 import { useRoom } from '../room';
+import { nextRoundCardIds } from '../rounds';
 
 export function ResultsScreen({ room }: { room: PublicRoom }) {
   const { t } = useTranslation();
-  const { leaveRoom } = useRoom();
+  const { leaveRoom, nextRound } = useRoom();
+  const isHost = room.players.some((p) => p.id === room.selfId && p.isHost);
+  const done = room.status === 'done';
+  const candidates = nextRoundCardIds(room);
+  const winner =
+    done && candidates.length === 1 ? room.cards.find((c) => c.id === candidates[0]) : undefined;
   const matches = room.matches
     .map((id) => room.cards.find((c) => c.id === id))
     .filter((c) => c !== undefined);
@@ -16,11 +22,22 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-center text-xl font-semibold">{t('results.title')}</h2>
-      {room.status !== 'done' && (
-        <p className="text-center text-gray-500">{t('results.waitingForOthers')}</p>
+      {room.round > 1 && (
+        <p className="-mt-3 text-center text-sm text-gray-500">
+          {t('results.roundLabel', { round: room.round })}
+        </p>
+      )}
+      {!done && <p className="text-center text-gray-500">{t('results.waitingForOthers')}</p>}
+
+      {winner && (
+        <section className="flex flex-col items-center gap-2 rounded-2xl bg-rose-600 p-6 text-white">
+          <p className="font-semibold">{t('results.winnerTitle')}</p>
+          <span className="text-6xl">{winner.emoji}</span>
+          <p className="text-2xl font-bold">{winner.title}</p>
+        </section>
       )}
 
-      {matches.length === 0 ? (
+      {winner ? null : matches.length === 0 ? (
         <p className="text-center text-gray-500">{t('results.noMatches')}</p>
       ) : (
         <ul className="flex flex-col gap-2">
@@ -53,6 +70,27 @@ export function ResultsScreen({ room }: { room: PublicRoom }) {
             ))}
           </ul>
         </section>
+      )}
+
+      {done && candidates.length >= 2 && (
+        <div className="flex flex-col gap-1">
+          {isHost ? (
+            <>
+              <button
+                type="button"
+                onClick={nextRound}
+                className="rounded-lg bg-rose-600 p-3 font-semibold text-white"
+              >
+                {t('results.nextRound')}
+              </button>
+              <p className="text-center text-sm text-gray-500">
+                {t('results.nextRoundHint', { count: candidates.length })}
+              </p>
+            </>
+          ) : (
+            <p className="text-center text-sm text-gray-500">{t('results.waitingForHost')}</p>
+          )}
+        </div>
       )}
 
       <button type="button" onClick={leaveRoom} className="rounded-lg border p-3">

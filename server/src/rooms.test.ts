@@ -12,7 +12,9 @@ import {
   leaveRoom,
   normalizeRoomCode,
   setRoomTags,
+  nextRoundCards,
   shuffle,
+  startNextRound,
   startRoom,
   toPublicRoom,
   type RoomResult,
@@ -347,6 +349,48 @@ describe('leaveRoom', () => {
 
   it('rejects players who are not in the room', () => {
     expect(leaveRoom(lobby(), 'nobody')).toEqual({ ok: false, error: 'NOT_IN_ROOM' });
+  });
+});
+
+describe('next round', () => {
+  /** Three players; a liked by all, b by two of three, c by one. */
+  function finishedRound(): Room {
+    let room = unwrap(joinRoom(lobby(), { id: 'p3', name: 'Maria' }));
+    room = unwrap(startRoom(room, 'p1', CARDS));
+    const likes: Record<string, string[]> = { a: ['p1', 'p2', 'p3'], b: ['p1', 'p2'], c: ['p3'] };
+    for (const [cardId, likers] of Object.entries(likes)) {
+      for (const p of ['p1', 'p2', 'p3']) room = vote(room, p, cardId, likers.includes(p));
+    }
+    expect(room.status).toBe('done');
+    return room;
+  }
+
+  it('replays matches and almost matches only', () => {
+    expect(nextRoundCards(finishedRound()).map((c) => c.id)).toEqual(['a', 'b']);
+  });
+
+  it('starts a fresh round with those cards', () => {
+    const next = unwrap(startNextRound(finishedRound(), 'p1'));
+    expect(next).toMatchObject({ status: 'swiping', votes: {}, matches: [], round: 2 });
+    expect(next.cards.map((c) => c.id)).toEqual(['a', 'b']);
+  });
+
+  it('only lets the host start it, and only when the round is done', () => {
+    expect(startNextRound(finishedRound(), 'p2')).toEqual({ ok: false, error: 'NOT_HOST' });
+    expect(startNextRound(swiping(), 'p1')).toEqual({ ok: false, error: 'ROUND_NOT_FINISHED' });
+  });
+
+  it('refuses when fewer than two cards are left', () => {
+    let room = swiping();
+    for (const id of ['a', 'b', 'c']) {
+      room = vote(room, 'p1', id, id === 'a');
+      room = vote(room, 'p2', id, id === 'a');
+    }
+    expect(startNextRound(room, 'p1')).toEqual({ ok: false, error: 'NOTHING_TO_NARROW' });
+  });
+
+  it('starts new rooms in round 1', () => {
+    expect(lobby().round).toBe(1);
   });
 });
 

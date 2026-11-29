@@ -12,6 +12,7 @@ import {
   normalizeRoomCode,
   setRoomTags,
   shuffle,
+  startNextRound,
   startRoom,
   toPublicRoom,
 } from './rooms';
@@ -248,6 +249,15 @@ export function attachSocketHandlers(
     });
 
     on('room:leave', null, () => removePlayer(socket));
+
+    on('room:nextRound', null, () => {
+      const ctx = currentRoom();
+      if (!ctx) return;
+      const result = startNextRound(ctx.room, ctx.playerId);
+      if (!result.ok) return sendError(socket, result.error);
+      store.set(result.value);
+      broadcastRoom(ctx.room.code);
+    });
 
     socket.on('disconnect', () => {
       const { roomCode, playerId } = socket.data;

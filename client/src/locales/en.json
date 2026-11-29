@@ -58,7 +58,12 @@
     "noMatches": "No matches yet.",
     "almostTitle": "Almost matches",
     "almostLikes": "{{likes}} of {{total}} liked this",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "nextRound": "One more round",
+    "nextRoundHint": "Swipe again on just these {{count}} cards to pick one.",
+    "waitingForHost": "Waiting for the host…",
+    "winnerTitle": "🏆 Tonight's pick",
+    "roundLabel": "Round {{round}}"
   },
   "errors": {
     "INVALID_PAYLOAD": "Something about that request wasn't right. Please try again.",
@@ -73,7 +78,9 @@
     "DECK_UNAVAILABLE": "That deck isn't available right now.",
     "NO_CARDS": "No cards matched those filters.",
     "INTERNAL": "Something went wrong on our side. Please try again.",
-    "SESSION_EXPIRED": "Your previous room isn't available any more."
+    "SESSION_EXPIRED": "Your previous room isn't available any more.",
+    "ROUND_NOT_FINISHED": "Wait until everyone has finished this round.",
+    "NOTHING_TO_NARROW": "There's nothing left to narrow down."
   },
   "card": {
     "durationMinutes": "⏱ {{count}} min",

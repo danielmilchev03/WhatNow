@@ -43,6 +43,8 @@ export interface ClientToServerEvents {
   'room:start': () => void;
   'card:vote': (payload: VotePayload) => void;
   'room:leave': () => void;
+  /** Host only, when the round is done: replays just the matches and almost matches. */
+  'room:nextRound': () => void;
 }
 
 export interface ServerToClientEvents {

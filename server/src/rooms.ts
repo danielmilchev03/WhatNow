@@ -66,6 +66,7 @@ export function createRoom(params: {
     cards: [],
     votes: {},
     matches: [],
+    round: 1,
   };
 }
 
@@ -190,6 +191,26 @@ export function leaveRoom(
   return ok({ room: next, newMatches });
 }
 
+/** Cards for the next round: the matches, then the almost matches (most likes first). */
+export function nextRoundCards(room: Room): Card[] {
+  const ids = [...room.matches, ...computeAlmostMatches(room).map((a) => a.cardId)];
+  return [...new Set(ids)].flatMap((id) => room.cards.filter((c) => c.id === id));
+}
+
+/**
+ * Host-only, once a round is done: starts a new round with only the cards that did well,
+ * so a group can narrow things down to a single winner.
+ */
+export function startNextRound(room: Room, playerId: string): RoomResult {
+  const player = room.players.find((p) => p.id === playerId);
+  if (!player) return fail('NOT_IN_ROOM');
+  if (!player.isHost) return fail('NOT_HOST');
+  if (room.status !== 'done') return fail('ROUND_NOT_FINISHED');
+  const cards = nextRoundCards(room);
+  if (cards.length < 2) return fail('NOTHING_TO_NARROW');
+  return ok({ ...room, status: 'swiping', cards, votes: {}, matches: [], round: room.round + 1 });
+}
+
 /** How many current cards each player has voted on, in `players` order. Counts only, never votes. */
 export function computeProgress(room: Room): PlayerProgress[] {
   return room.players.map((p) => ({
@@ -216,6 +237,7 @@ export function toPublicRoom(room: Room, playerId: string): PublicRoom {
     status: room.status,
     cards: room.cards,
     matches: room.matches,
+    round: room.round,
     almostMatches: room.status === 'done' ? computeAlmostMatches(room) : [],
     progress: computeProgress(room),
     selfId: playerId,

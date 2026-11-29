@@ -70,6 +70,8 @@ export interface Room {
   votes: Record<string, Record<string, boolean>>;
   /** Card ids liked by every player, in the order they matched. */
   matches: string[];
+  /** 1 for the first round; "One more round" increments it. */
+  round: number;
 }
 
 /** A card liked by at least half of the players, but not by everyone. */
@@ -96,6 +98,7 @@ export interface PublicRoom {
   status: RoomStatus;
   cards: Card[];
   matches: string[];
+  round: number;
   /** Cards liked by ≥ 50% of players, most likes first. Empty until the room is done. */
   almostMatches: AlmostMatch[];
   /** One entry per current player, in `players` order. */
@@ -119,6 +122,8 @@ export const ERROR_CODES = [
   'DECK_UNAVAILABLE',
   'NO_CARDS',
   'SESSION_EXPIRED',
+  'ROUND_NOT_FINISHED',
+  'NOTHING_TO_NARROW',
   'INTERNAL',
 ] as const;
 
